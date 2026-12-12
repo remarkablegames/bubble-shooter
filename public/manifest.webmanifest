@@ -1,7 +1,7 @@
 {
-  "name": "Phaser Template",
-  "short_name": "Phaser Template",
-  "description": "Phaser Template",
+  "name": "Bubble Shooter",
+  "short_name": "Bubble Shooter",
+  "description": "🫧 Bubble Shooter is an arcade puzzle game where you aim, shoot, and match colored bubbles to clear the screen.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#000000",

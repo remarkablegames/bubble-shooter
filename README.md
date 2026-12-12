@@ -1,23 +1,23 @@
 <p align="center">
-  <img src="public/logo192.png" alt="Phaser Template">
+  <img src="public/logo192.png" alt="Bubble Shooter">
 </p>
 
 # Bubble Shooter
 
-[![release](https://img.shields.io/github/v/release/remarkablegames/phaser-template)](https://github.com/remarkablegames/phaser-template/releases)
-[![build](https://github.com/remarkablegames/phaser-template/actions/workflows/build.yml/badge.svg)](https://github.com/remarkablegames/phaser-template/actions/workflows/build.yml)
+[![release](https://img.shields.io/github/v/release/remarkablegames/bubble-shooter)](https://github.com/remarkablegames/bubble-shooter/releases)
+[![build](https://github.com/remarkablegames/bubble-shooter/actions/workflows/build.yml/badge.svg)](https://github.com/remarkablegames/bubble-shooter/actions/workflows/build.yml)
 
 🫧 Aim, shoot, and match colored bubbles to clear the screen. Plan each shot carefully, create satisfying chain pops, and see how far you can go!
 
 Play in your browser:
 
-- [remarkablegames](https://remarkablegames.org/phaser-template/)
+- [remarkablegames](https://remarkablegames.org/bubble-shooter/)
 
 Or download for desktop:
 
-- [Windows](https://github.com/remarkablegames/phaser-template/releases/latest/download/windows.zip)
-- [macOS](https://github.com/remarkablegames/phaser-template/releases/latest/download/macos.zip)
-- [Linux](https://github.com/remarkablegames/phaser-template/releases/latest/download/linux.zip)
+- [Windows](https://github.com/remarkablegames/bubble-shooter/releases/latest/download/windows.zip)
+- [macOS](https://github.com/remarkablegames/bubble-shooter/releases/latest/download/macos.zip)
+- [Linux](https://github.com/remarkablegames/bubble-shooter/releases/latest/download/linux.zip)
 
 ## Prerequisites
 
@@ -32,24 +32,14 @@ brew install nvm
 Clone the repository:
 
 ```sh
-git clone https://github.com/remarkablegames/phaser-template.git
-cd phaser-template
+git clone https://github.com/remarkablegames/bubble-shooter.git
+cd bubble-shooter
 ```
 
 Install the dependencies:
 
 ```sh
 npm install
-```
-
-Rename the game:
-
-```sh
-git grep -l phaser-template | xargs sed -i '' -e 's/phaser-template/my-game/g'
-```
-
-```sh
-git grep -l 'Phaser Template' | xargs sed -i '' -e 's/Phaser Template/My Game/g'
 ```
 
 Update the files:
