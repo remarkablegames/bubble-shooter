@@ -34,6 +34,11 @@ export class Game extends Phaser.Scene {
     this.projectile = undefined;
     this.velocity.set(0, 0);
 
+    // The canvas renders at RENDER_SCALE, but the game world stays 800x600.
+    this.cameras.main
+      .setZoom(GAME.RENDER_SCALE)
+      .centerOn(GAME.VIEWPORT.WIDTH / 2, GAME.VIEWPORT.HEIGHT / 2);
+
     this.createBackground();
 
     this.board = new Board(this);
@@ -156,6 +161,7 @@ export class Game extends Phaser.Scene {
         fontFamily: GAME.FONT_FAMILY,
         fontSize: 14,
         color: '#94a3b8',
+        resolution: GAME.RENDER_SCALE,
       })
       .setOrigin(0.5)
       .setDepth(GAME.DEPTH.LABEL);
@@ -178,6 +184,7 @@ export class Game extends Phaser.Scene {
         fontFamily: GAME.FONT_FAMILY,
         fontSize: 14,
         color: '#64748b',
+        resolution: GAME.RENDER_SCALE,
       })
       .setOrigin(0, 0.5)
       .setDepth(GAME.DEPTH.LABEL);
@@ -530,6 +537,7 @@ export class Game extends Phaser.Scene {
           fontSize: 56,
           fontStyle: 'bold',
           color: '#f8fafc',
+          resolution: GAME.RENDER_SCALE,
         },
       )
       .setOrigin(0.5)
@@ -544,6 +552,7 @@ export class Game extends Phaser.Scene {
           fontFamily: GAME.FONT_FAMILY,
           fontSize: 20,
           color: '#94a3b8',
+          resolution: GAME.RENDER_SCALE,
         },
       )
       .setOrigin(0.5)
@@ -575,6 +584,7 @@ export class Game extends Phaser.Scene {
         fontSize: 24,
         fontStyle: 'bold',
         color: '#ffffff',
+        resolution: GAME.RENDER_SCALE,
       })
       .setOrigin(0.5)
       .setDepth(GAME.DEPTH.OVERLAY_TEXT + 1);

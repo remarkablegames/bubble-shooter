@@ -25,6 +25,7 @@ export function Score({ onReady }: { onReady: (setScore: SetScore) => void }) {
           fontFamily: GAME.FONT_FAMILY,
           fontSize: 24,
           color: '#f8fafc',
+          resolution: GAME.RENDER_SCALE,
           shadow: {
             offsetX: 0,
             offsetY: 2,
@@ -43,6 +44,7 @@ export function Score({ onReady }: { onReady: (setScore: SetScore) => void }) {
           fontFamily: GAME.FONT_FAMILY,
           fontSize: 16,
           color: '#94a3b8',
+          resolution: GAME.RENDER_SCALE,
         }}
       />
     </Container>

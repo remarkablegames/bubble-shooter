@@ -4,8 +4,8 @@ import { GAME } from './constants';
 import * as scenes from './scenes';
 
 new Phaser.Game({
-  width: GAME.VIEWPORT.WIDTH,
-  height: GAME.VIEWPORT.HEIGHT,
+  width: GAME.VIEWPORT.CANVAS_WIDTH,
+  height: GAME.VIEWPORT.CANVAS_HEIGHT,
   title: 'Bubble Shooter',
   url: import.meta.env.VITE_APP_HOMEPAGE,
   version: import.meta.env.VITE_APP_VERSION,

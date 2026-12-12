@@ -2,9 +2,20 @@ import type { BubbleColor } from '../types';
 
 const BUBBLE_RADIUS = 20;
 
+const WIDTH = 800;
+const HEIGHT = 600;
+
+/**
+ * Internal render scale. The game world stays 800x600, but the canvas is
+ * rendered at this multiple so it stays sharp when scaled up by the browser.
+ */
+export const RENDER_SCALE = 2;
+
 export const VIEWPORT = {
-  WIDTH: 800,
-  HEIGHT: 600,
+  WIDTH,
+  HEIGHT,
+  CANVAS_WIDTH: WIDTH * RENDER_SCALE,
+  CANVAS_HEIGHT: HEIGHT * RENDER_SCALE,
 } as const;
 
 export const BOARD = {

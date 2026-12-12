@@ -2,8 +2,6 @@ import Phaser from 'phaser';
 
 import { GAME, KEY } from '../constants';
 
-const TEXTURE_SCALE = 2;
-
 export class Boot extends Phaser.Scene {
   constructor() {
     super(KEY.SCENE.BOOT);
@@ -15,7 +13,7 @@ export class Boot extends Phaser.Scene {
   }
 
   private createBubbleTextures() {
-    const radius = GAME.BOARD.BUBBLE_RADIUS * TEXTURE_SCALE;
+    const radius = GAME.BOARD.BUBBLE_RADIUS * GAME.RENDER_SCALE;
     const size = radius * 2;
     const graphics = this.make.graphics({ x: 0, y: 0 }, false);
 
@@ -26,7 +24,7 @@ export class Boot extends Phaser.Scene {
       graphics.fillCircle(radius, radius, radius);
 
       graphics.fillStyle(GAME.BUBBLE_COLOR_VALUES[color]);
-      graphics.fillCircle(radius, radius, radius - TEXTURE_SCALE * 2);
+      graphics.fillCircle(radius, radius, radius - GAME.RENDER_SCALE * 2);
 
       graphics.fillStyle(0xffffff, 0.5);
       graphics.fillCircle(
