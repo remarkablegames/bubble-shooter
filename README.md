@@ -9,6 +9,14 @@
 
 🫧 Aim, shoot, and match colored bubbles to clear the screen. Plan each shot carefully, create satisfying chain pops, and see how far you can go!
 
+## How to Play
+
+- Move the pointer or drag to aim the cannon.
+- Release or click to shoot a bubble.
+- Match 3 or more bubbles of the same color to pop them.
+- Bubbles left hanging will drop for bonus points.
+- Clear the board to win, but don't let bubbles cross the danger line.
+
 Play in your browser:
 
 - [remarkablegames](https://remarkablegames.org/bubble-shooter/)
