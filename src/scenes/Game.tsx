@@ -1,88 +1,228 @@
 import Phaser from 'phaser';
 import { render } from 'phaser-jsx';
 
-import { Score, type SetScore } from '../components';
-import { KEY } from '../constants';
-import { Player, Star } from '../gameobjects';
+import { Score } from '../components';
+import { GAME, KEY } from '../constants';
+import { Bubble } from '../gameobjects';
+import { Board } from '../systems';
+import type { BubbleColor, SetScore } from '../types';
+
+type Phase = 'ready' | 'shooting' | 'over';
+type Result = 'win' | 'lose';
 
 export class Game extends Phaser.Scene {
-  private player!: Player;
+  private board!: Board;
   private setScore!: SetScore;
+  private phase: Phase = 'ready';
+  private aimAngle = 0;
+  private currentColor!: BubbleColor;
+  private nextColor!: BubbleColor;
+  private loadedBubble!: Bubble;
+  private nextBubble!: Phaser.GameObjects.Image;
+  private projectile?: Bubble;
+  private velocity = new Phaser.Math.Vector2();
+  private aimGuide!: Phaser.GameObjects.Graphics;
+  private cannonBarrel!: Phaser.GameObjects.Rectangle;
 
   constructor() {
     super(KEY.SCENE.GAME);
   }
 
   create() {
-    // A simple background for our game.
-    this.add.image(0, 0, KEY.TEXTURE.SKY).setOrigin(0);
+    this.phase = 'ready';
+    this.aimAngle = 0;
+    this.projectile = undefined;
+    this.velocity.set(0, 0);
 
-    // The platforms group contains the ground and the 2 ledges we can jump on.
-    // It's created after the background so the order of layers (z-depth) is
-    // maintained (otherwise, the platforms will be hidden by the background).
-    const platforms = this.physics.add.staticGroup({
-      defaultKey: KEY.TEXTURE.GROUND,
-    });
+    this.createBackground();
 
-    // Create the ground (scale it to fit the width of the game).
-    // The original sprite is 400x32 in size.
-    (
-      platforms.get(
-        0,
-        Number(this.game.config.height) - 64,
-      ) as Phaser.Physics.Arcade.Sprite
-    )
-      .setOrigin(0)
-      .setScale(2)
-      .refreshBody();
+    this.board = new Board(this);
+    const bubbles = this.board.populate();
+    this.animateIntro(bubbles);
 
-    // Now let's create three ledges.
-    [
-      [600, 400],
-      [50, 250],
-      [750, 220],
-    ].forEach(([x, y]) => {
-      platforms.get(x, y) as Phaser.Physics.Arcade.Sprite;
-    });
+    this.createDangerLine();
+    this.createCannon();
 
-    // Create stars group.
-    const stars = this.physics.add.group({
-      classType: Star,
-    });
+    this.currentColor = this.pickColor();
+    this.nextColor = this.pickColor();
+    this.createBubblePreview();
 
-    // Here we'll create 12 of them evenly spaced apart.
-    for (let i = 0; i < 12; i++) {
-      const star = stars.get(i * 70, 0) as Star;
+    this.aimGuide = this.add.graphics().setDepth(GAME.DEPTH.GUIDE);
 
-      // Give the star some bounce.
-      star.body.setBounceY(Phaser.Math.FloatBetween(0.4, 0.8));
+    this.createInput();
+    this.renderScore();
+    this.placeLoadedBubble();
+    this.drawAimGuide();
+  }
+
+  update(_time: number, delta: number) {
+    const projectile = this.projectile;
+
+    if (this.phase !== 'shooting' || !projectile) {
+      return;
     }
 
-    // Collide the star with the platform or else the star will fall through.
-    this.physics.add.collider(stars, platforms);
+    const step = Math.min(delta, 1000 / 30) / 1000;
+    const radius = GAME.BOARD.BUBBLE_RADIUS;
+    const maxX = GAME.VIEWPORT.WIDTH - radius;
+    let x = projectile.x + this.velocity.x * step;
+    const y = projectile.y + this.velocity.y * step;
 
-    // Create player.
-    this.player = new Player(this, 32, Number(this.game.config.height) - 150);
+    if (x < radius) {
+      x = radius;
+      this.velocity.x = Math.abs(this.velocity.x);
+    } else if (x > maxX) {
+      x = maxX;
+      this.velocity.x = -Math.abs(this.velocity.x);
+    }
 
-    // Collide the player with the platform or else the player will fall through.
-    this.physics.add.collider(this.player, platforms);
+    projectile.setPosition(x, y);
 
-    // Check for overlap between the player and the star.
-    this.physics.add.overlap(
-      this.player,
-      stars,
-      (_player, star) => {
-        // Make the star inactive and invisible.
-        (star as Phaser.Physics.Arcade.Sprite).disableBody(true, true);
-
-        // Add to the score.
-        this.setScore((previousScore) => previousScore + 10);
-      },
-      undefined,
-      this,
+    const hit = this.board.getNearestBubble(
+      x,
+      y,
+      GAME.BOARD.BUBBLE_DIAMETER - 3,
     );
 
-    // Display score.
+    if (hit) {
+      this.attachProjectile(hit);
+      return;
+    }
+
+    if (y <= GAME.BOARD.TOP + radius) {
+      this.attachProjectile(null);
+    }
+  }
+
+  private createBackground() {
+    const { WIDTH, HEIGHT } = GAME.VIEWPORT;
+    const background = this.add.graphics().setDepth(GAME.DEPTH.BACKGROUND);
+
+    background.fillGradientStyle(0x0b1026, 0x0b1026, 0x1e1b4b, 0x1e1b4b, 1);
+    background.fillRect(0, 0, WIDTH, HEIGHT);
+
+    for (let index = 0; index < 70; index++) {
+      background.fillStyle(0xffffff, Phaser.Math.FloatBetween(0.05, 0.22));
+      background.fillCircle(
+        Phaser.Math.Between(0, WIDTH),
+        Phaser.Math.Between(0, HEIGHT - 80),
+        Phaser.Math.FloatBetween(0.5, 1.6),
+      );
+    }
+
+    background.fillStyle(0x3b82f6, 0.04);
+    background.fillCircle(GAME.SHOOTER.X, GAME.SHOOTER.Y - 20, 240);
+
+    background.fillStyle(0x020617, 0.35);
+    background.fillRect(0, 0, WIDTH, GAME.BOARD.TOP);
+    background.fillStyle(0x334155, 0.3);
+    background.fillRect(0, GAME.BOARD.TOP - 1, WIDTH, 1);
+  }
+
+  private createDangerLine() {
+    const line = this.add.graphics().setDepth(GAME.DEPTH.DANGER_LINE);
+
+    line.lineStyle(2, 0xef4444, 0.3);
+
+    for (let x = 12; x < GAME.VIEWPORT.WIDTH; x += 28) {
+      line.lineBetween(
+        x,
+        GAME.BOARD.DANGER_LINE_Y,
+        Math.min(x + 14, GAME.VIEWPORT.WIDTH),
+        GAME.BOARD.DANGER_LINE_Y,
+      );
+    }
+  }
+
+  private createCannon() {
+    const { X, Y } = GAME.SHOOTER;
+
+    this.add
+      .circle(X, Y, 30, 0x0f172a, 0.95)
+      .setStrokeStyle(3, 0x334155)
+      .setDepth(GAME.DEPTH.CANNON);
+
+    this.add.circle(X, Y, 20, 0x1e293b).setDepth(GAME.DEPTH.CANNON);
+
+    this.cannonBarrel = this.add
+      .rectangle(X, Y, 14, 46, 0x64748b)
+      .setOrigin(0.5, 1)
+      .setDepth(GAME.DEPTH.BARREL);
+  }
+
+  private createBubblePreview() {
+    this.add
+      .text(GAME.PREVIEW.X, GAME.PREVIEW.Y - 34, 'Next', {
+        fontFamily: GAME.FONT_FAMILY,
+        fontSize: 14,
+        color: '#94a3b8',
+      })
+      .setOrigin(0.5)
+      .setDepth(GAME.DEPTH.LABEL);
+
+    this.nextBubble = this.add
+      .image(GAME.PREVIEW.X, GAME.PREVIEW.Y, KEY.TEXTURE.BUBBLE[this.nextColor])
+      .setDisplaySize(GAME.BOARD.BUBBLE_DIAMETER, GAME.BOARD.BUBBLE_DIAMETER)
+      .setDepth(GAME.DEPTH.BUBBLE);
+
+    this.loadedBubble = new Bubble(
+      this,
+      GAME.SHOOTER.X,
+      GAME.SHOOTER.Y - GAME.SHOOTER.LOADED_OFFSET,
+      this.currentColor,
+    );
+    this.loadedBubble.setDepth(GAME.DEPTH.BUBBLE);
+
+    this.add
+      .text(20, GAME.VIEWPORT.HEIGHT - 16, 'Aim and release to shoot', {
+        fontFamily: GAME.FONT_FAMILY,
+        fontSize: 14,
+        color: '#64748b',
+      })
+      .setOrigin(0, 0.5)
+      .setDepth(GAME.DEPTH.LABEL);
+  }
+
+  private animateIntro(bubbles: Bubble[]) {
+    bubbles.forEach((bubble, index) => {
+      const scale = bubble.scaleX;
+
+      bubble.setScale(0);
+      this.tweens.add({
+        targets: bubble,
+        scaleX: scale,
+        scaleY: scale,
+        duration: 240,
+        delay: index * 4,
+        ease: 'Back.easeOut',
+      });
+    });
+  }
+
+  private createInput() {
+    this.input.on('pointermove', (pointer: Phaser.Input.Pointer) => {
+      if (this.phase !== 'over') {
+        this.updateAim(pointer.worldX, pointer.worldY);
+      }
+    });
+
+    this.input.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
+      if (this.phase !== 'over') {
+        this.updateAim(pointer.worldX, pointer.worldY);
+      }
+    });
+
+    this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
+      if (this.phase !== 'ready') {
+        return;
+      }
+
+      this.updateAim(pointer.worldX, pointer.worldY);
+      this.shoot();
+    });
+  }
+
+  private renderScore() {
     render(
       <Score
         onReady={(setScore) => {
@@ -93,7 +233,350 @@ export class Game extends Phaser.Scene {
     );
   }
 
-  update() {
-    this.player.update();
+  private updateAim(x: number, y: number) {
+    const deltaX = x - GAME.SHOOTER.X;
+    const deltaY = GAME.SHOOTER.Y - y;
+    const angle = Math.atan2(deltaX, Math.max(deltaY, 0));
+
+    this.aimAngle = Phaser.Math.Clamp(
+      angle,
+      -GAME.SHOOTER.MAX_ANGLE,
+      GAME.SHOOTER.MAX_ANGLE,
+    );
+
+    this.placeLoadedBubble();
+    this.drawAimGuide();
+  }
+
+  private placeLoadedBubble() {
+    const direction = this.getAimDirection();
+
+    this.loadedBubble.setPosition(
+      GAME.SHOOTER.X + direction.x * GAME.SHOOTER.LOADED_OFFSET,
+      GAME.SHOOTER.Y + direction.y * GAME.SHOOTER.LOADED_OFFSET,
+    );
+
+    this.cannonBarrel.setRotation(this.aimAngle);
+  }
+
+  private getAimDirection(): Phaser.Math.Vector2 {
+    return new Phaser.Math.Vector2(
+      Math.sin(this.aimAngle),
+      -Math.cos(this.aimAngle),
+    );
+  }
+
+  private shoot() {
+    if (this.phase !== 'ready') {
+      return;
+    }
+
+    const direction = this.getAimDirection();
+    const originX = GAME.SHOOTER.X + direction.x * GAME.SHOOTER.LOADED_OFFSET;
+    const originY = GAME.SHOOTER.Y + direction.y * GAME.SHOOTER.LOADED_OFFSET;
+
+    this.aimGuide.clear();
+    this.loadedBubble.setVisible(false);
+    this.phase = 'shooting';
+
+    this.projectile = new Bubble(this, originX, originY, this.currentColor);
+    this.projectile.setDepth(GAME.DEPTH.BUBBLE);
+
+    this.velocity.set(
+      direction.x * GAME.SHOOTER.SPEED,
+      direction.y * GAME.SHOOTER.SPEED,
+    );
+  }
+
+  private attachProjectile(hit: Bubble | null) {
+    const projectile = this.projectile;
+
+    if (!projectile) {
+      return;
+    }
+
+    this.projectile = undefined;
+
+    const cell = this.board.findSnapCell(projectile.x, projectile.y, hit);
+
+    if (!cell) {
+      projectile.destroy();
+      this.finish('lose');
+      return;
+    }
+
+    this.board.placeBubble(projectile, cell.row, cell.col);
+    this.resolveShot(projectile);
+  }
+
+  private resolveShot(placed: Bubble) {
+    const cluster = this.board.getCluster(placed);
+
+    if (cluster.length >= 3) {
+      this.board.detach(cluster);
+      this.popBubbles(cluster);
+      this.addScore(cluster.length * GAME.SCORE.POP);
+
+      const floating = this.board.getFloatingBubbles();
+
+      if (floating.length > 0) {
+        this.board.detach(floating);
+        this.dropBubbles(floating);
+        this.addScore(floating.length * GAME.SCORE.DROP);
+      }
+    }
+
+    if (this.board.isEmpty()) {
+      this.finish('win');
+      return;
+    }
+
+    if (this.board.getLowestBottom() > GAME.BOARD.DANGER_LINE_Y) {
+      this.finish('lose');
+      return;
+    }
+
+    this.loadNextBubble();
+  }
+
+  private popBubbles(bubbles: Bubble[]) {
+    for (const bubble of bubbles) {
+      const ring = this.add
+        .circle(bubble.x, bubble.y, GAME.BOARD.BUBBLE_RADIUS, 0xffffff, 0)
+        .setStrokeStyle(2, 0xffffff, 0.55)
+        .setDepth(GAME.DEPTH.BUBBLE);
+
+      this.tweens.add({
+        targets: ring,
+        scale: 1.8,
+        alpha: 0,
+        duration: 220,
+        ease: 'Quad.easeOut',
+        onComplete: () => {
+          ring.destroy();
+        },
+      });
+
+      const scale = bubble.scaleX * 1.5;
+
+      this.tweens.add({
+        targets: bubble,
+        scaleX: scale,
+        scaleY: scale,
+        alpha: 0,
+        duration: 170,
+        ease: 'Quad.easeOut',
+        onComplete: () => {
+          bubble.destroy();
+        },
+      });
+    }
+  }
+
+  private dropBubbles(bubbles: Bubble[]) {
+    for (const bubble of bubbles) {
+      this.tweens.add({
+        targets: bubble,
+        x: bubble.x + Phaser.Math.Between(-80, 80),
+        y: GAME.VIEWPORT.HEIGHT + GAME.BOARD.BUBBLE_DIAMETER * 2,
+        angle: Phaser.Math.Between(-240, 240),
+        alpha: 0.25,
+        duration: Phaser.Math.Between(650, 950),
+        ease: 'Quad.easeIn',
+        onComplete: () => {
+          bubble.destroy();
+        },
+      });
+    }
+  }
+
+  private loadNextBubble() {
+    this.phase = 'ready';
+    this.currentColor = this.nextColor;
+    this.nextColor = this.pickColor();
+
+    this.loadedBubble
+      .setTexture(KEY.TEXTURE.BUBBLE[this.currentColor])
+      .setVisible(true);
+    this.nextBubble.setTexture(KEY.TEXTURE.BUBBLE[this.nextColor]);
+
+    this.placeLoadedBubble();
+    this.drawAimGuide();
+  }
+
+  private pickColor(): BubbleColor {
+    const colors = this.board.getColors();
+
+    if (colors.length === 0) {
+      const index = Phaser.Math.Between(0, GAME.BUBBLE_COLOR_LIST.length - 1);
+
+      return GAME.BUBBLE_COLOR_LIST[index];
+    }
+
+    return colors[Phaser.Math.Between(0, colors.length - 1)];
+  }
+
+  private addScore(points: number) {
+    this.setScore((previous) => previous + points);
+  }
+
+  private drawAimGuide() {
+    this.aimGuide.clear();
+
+    if (this.phase !== 'ready') {
+      return;
+    }
+
+    const direction = this.getAimDirection();
+    const radius = GAME.BOARD.BUBBLE_RADIUS;
+    const start = GAME.SHOOTER.LOADED_OFFSET + radius + GAME.AIM.STEP;
+    let x = GAME.SHOOTER.X + direction.x * start;
+    let y = GAME.SHOOTER.Y + direction.y * start;
+    let velocityX = direction.x;
+    const velocityY = direction.y;
+    let hit: Bubble | null = null;
+    let hitCeiling = false;
+    const dots: Phaser.Math.Vector2[] = [];
+
+    for (let step = 0; step < GAME.AIM.MAX_STEPS; step++) {
+      x += velocityX * GAME.AIM.STEP;
+      y += velocityY * GAME.AIM.STEP;
+
+      if (x < radius) {
+        x = radius;
+        velocityX = Math.abs(velocityX);
+      } else if (x > GAME.VIEWPORT.WIDTH - radius) {
+        x = GAME.VIEWPORT.WIDTH - radius;
+        velocityX = -Math.abs(velocityX);
+      }
+
+      if (y <= GAME.BOARD.TOP + radius) {
+        hitCeiling = true;
+        break;
+      }
+
+      hit = this.board.getNearestBubble(x, y, GAME.BOARD.BUBBLE_DIAMETER - 3);
+
+      if (hit) {
+        break;
+      }
+
+      if (step % GAME.AIM.DOT_INTERVAL === 0) {
+        dots.push(new Phaser.Math.Vector2(x, y));
+      }
+    }
+
+    const dotCount = dots.length;
+    dots.forEach((dot, index) => {
+      const alpha = Phaser.Math.Linear(
+        0.5,
+        0.12,
+        dotCount > 0 ? index / dotCount : 1,
+      );
+
+      this.aimGuide.fillStyle(0xffffff, alpha);
+      this.aimGuide.fillCircle(dot.x, dot.y, GAME.AIM.DOT_RADIUS);
+    });
+
+    if (!hit && !hitCeiling) {
+      return;
+    }
+
+    const cell = this.board.findSnapCell(x, y, hit);
+
+    if (!cell) {
+      return;
+    }
+
+    const position = this.board.cellToPosition(cell.row, cell.col);
+
+    this.aimGuide.fillStyle(GAME.BUBBLE_COLOR_VALUES[this.currentColor], 0.18);
+    this.aimGuide.fillCircle(position.x, position.y, radius - 1);
+
+    this.aimGuide.lineStyle(2, 0xffffff, 0.45);
+    this.aimGuide.strokeCircle(position.x, position.y, radius - 1);
+  }
+
+  private finish(result: Result) {
+    if (this.phase === 'over') {
+      return;
+    }
+
+    this.phase = 'over';
+    this.aimGuide.clear();
+    this.loadedBubble.setVisible(false);
+
+    this.time.delayedCall(300, () => {
+      this.showResult(result);
+    });
+  }
+
+  private showResult(result: Result) {
+    const { WIDTH, HEIGHT } = GAME.VIEWPORT;
+    const centerX = WIDTH / 2;
+    const centerY = HEIGHT / 2;
+
+    this.add
+      .rectangle(centerX, centerY, WIDTH, HEIGHT, 0x020617, 0.72)
+      .setDepth(GAME.DEPTH.OVERLAY);
+
+    this.add
+      .text(
+        centerX,
+        centerY - 90,
+        result === 'win' ? 'You Win!' : 'Game Over',
+        {
+          fontFamily: GAME.FONT_FAMILY,
+          fontSize: 56,
+          fontStyle: 'bold',
+          color: '#f8fafc',
+        },
+      )
+      .setOrigin(0.5)
+      .setDepth(GAME.DEPTH.OVERLAY_TEXT);
+
+    this.add
+      .text(
+        centerX,
+        centerY - 24,
+        result === 'win' ? 'Board cleared!' : 'The bubbles crossed the line.',
+        {
+          fontFamily: GAME.FONT_FAMILY,
+          fontSize: 20,
+          color: '#94a3b8',
+        },
+      )
+      .setOrigin(0.5)
+      .setDepth(GAME.DEPTH.OVERLAY_TEXT);
+
+    const buttonY = centerY + 80;
+    const button = this.add
+      .rectangle(centerX, buttonY, 220, 64, 0x2563eb)
+      .setDepth(GAME.DEPTH.OVERLAY_TEXT)
+      .setInteractive({ useHandCursor: true });
+
+    button.on('pointerover', () => {
+      button.setFillStyle(0x3b82f6);
+    });
+
+    button.on('pointerout', () => {
+      button.setFillStyle(0x2563eb);
+    });
+
+    button.on('pointerup', () => {
+      this.time.delayedCall(0, () => {
+        this.scene.restart();
+      });
+    });
+
+    this.add
+      .text(centerX, buttonY, 'Play Again', {
+        fontFamily: GAME.FONT_FAMILY,
+        fontSize: 24,
+        fontStyle: 'bold',
+        color: '#ffffff',
+      })
+      .setOrigin(0.5)
+      .setDepth(GAME.DEPTH.OVERLAY_TEXT + 1);
   }
 }
