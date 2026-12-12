@@ -9,14 +9,6 @@
 
 🫧 Aim, shoot, and match colored bubbles to clear the screen. Plan each shot carefully, create satisfying chain pops, and see how far you can go!
 
-## How to Play
-
-- Move the pointer or drag to aim the cannon.
-- Release or click to shoot a bubble.
-- Match 3 or more bubbles of the same color to pop them.
-- Bubbles left hanging will drop for bonus points.
-- Clear the board to win, but don't let bubbles cross the danger line.
-
 Play in your browser:
 
 - [remarkablegames](https://remarkablegames.org/bubble-shooter/)
@@ -26,6 +18,20 @@ Or download for desktop:
 - [Windows](https://github.com/remarkablegames/bubble-shooter/releases/latest/download/windows.zip)
 - [macOS](https://github.com/remarkablegames/bubble-shooter/releases/latest/download/macos.zip)
 - [Linux](https://github.com/remarkablegames/bubble-shooter/releases/latest/download/linux.zip)
+
+## How to Play
+
+- Move or drag to aim the cannon, then click or release to shoot
+- Match 3+ bubbles of the same color to pop them
+- Bubbles left floating after a pop drop for bonus points
+- Clear the board to win, but don't let bubbles cross the red line
+
+## Features
+
+- Hex-grid board starting with 5 rows and 6 bubble colors
+- Dotted aiming guide, wall bounces, and a preview of the landing spot
+- Grid-snapped shots with wall reflections
+- Next-bubble preview and every bubble color can make a match
 
 ## Prerequisites
 
