@@ -1,18 +1,25 @@
 import { Container, Text, useEffect, useState } from 'phaser-jsx';
 
-import { GAME, KEY } from '../constants';
-import type { SetScore } from '../types';
+import { DIFFICULTY, GAME } from '../constants';
+import type { Difficulty, SetScore } from '../types';
+import { readHighScore, saveHighScore } from '../utils';
 
-export function Score({ onReady }: { onReady: (setScore: SetScore) => void }) {
+export function Score({
+  difficulty,
+  onReady,
+}: {
+  difficulty: Difficulty;
+  onReady: (setScore: SetScore) => void;
+}) {
   const [score, setScore] = useState(0);
-  const [best, setBest] = useState(readHighScore());
+  const [best, setBest] = useState(readHighScore(difficulty));
 
   useEffect(() => {
     if (score > best) {
       setBest(score);
-      saveHighScore(score);
+      saveHighScore(difficulty, score);
     }
-  }, [score, best]);
+  }, [score, best, difficulty]);
 
   onReady(setScore);
 
@@ -47,24 +54,20 @@ export function Score({ onReady }: { onReady: (setScore: SetScore) => void }) {
           resolution: GAME.RENDER_SCALE,
         }}
       />
+
+      <Text
+        x={GAME.VIEWPORT.WIDTH - 32}
+        y={24}
+        originX={1}
+        depth={GAME.DEPTH.HUD}
+        text={DIFFICULTY.PRESETS[difficulty].label.toUpperCase()}
+        style={{
+          fontFamily: GAME.FONT_FAMILY,
+          fontSize: 14,
+          color: '#64748b',
+          resolution: GAME.RENDER_SCALE,
+        }}
+      />
     </Container>
   );
-}
-
-function readHighScore(): number {
-  try {
-    const value = Number(localStorage.getItem(KEY.STORAGE.HIGH_SCORE));
-
-    return Number.isFinite(value) ? Math.max(0, value) : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function saveHighScore(score: number): void {
-  try {
-    localStorage.setItem(KEY.STORAGE.HIGH_SCORE, String(score));
-  } catch {
-    // Storage can be unavailable; the in-memory score still works.
-  }
 }

@@ -29,17 +29,19 @@ const ODD_ROW_OFFSETS = [
 
 export class Board {
   private readonly scene: Phaser.Scene;
+  private readonly colors: readonly BubbleColor[];
   private readonly grid: (Bubble | null)[][];
   private parityOffset = 0;
 
-  constructor(scene: Phaser.Scene) {
+  constructor(scene: Phaser.Scene, colors: readonly BubbleColor[]) {
     this.scene = scene;
+    this.colors = colors;
     this.grid = Array.from({ length: GAME.BOARD.ROWS }, (_, row) =>
       Array<Bubble | null>(this.getRowSize(row)).fill(null),
     );
   }
 
-  populate(rows = GAME.BOARD.START_ROWS): Bubble[] {
+  populate(rows: number = GAME.BOARD.START_ROWS): Bubble[] {
     const bubbles: Bubble[] = [];
 
     for (let row = 0; row < rows; row++) {
@@ -343,8 +345,8 @@ export class Board {
   }
 
   private randomColor(): BubbleColor {
-    const index = Phaser.Math.Between(0, GAME.BUBBLE_COLOR_LIST.length - 1);
+    const index = Phaser.Math.Between(0, this.colors.length - 1);
 
-    return GAME.BUBBLE_COLOR_LIST[index];
+    return this.colors[index];
   }
 }

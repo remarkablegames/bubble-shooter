@@ -17,7 +17,7 @@ export class Boot extends Phaser.Scene {
 
   create() {
     this.createBubbleTextures();
-    this.scene.start(KEY.SCENE.GAME);
+    this.scene.start(KEY.SCENE.MENU);
   }
 
   private createBubbleTextures() {

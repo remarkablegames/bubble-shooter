@@ -2,10 +2,11 @@ import Phaser from 'phaser';
 import { render } from 'phaser-jsx';
 
 import { Score } from '../components';
-import { GAME, KEY } from '../constants';
+import { DIFFICULTY, GAME, KEY } from '../constants';
 import { Bubble } from '../gameobjects';
 import { Board } from '../systems';
-import type { BubbleColor, SetScore } from '../types';
+import type { BubbleColor, Difficulty, SetScore } from '../types';
+import { isDifficulty } from '../utils';
 
 type Phase = 'ready' | 'shooting' | 'dropping' | 'over';
 type Result = 'win' | 'lose';
@@ -25,6 +26,9 @@ export class Game extends Phaser.Scene {
   private cannonBarrel!: Phaser.GameObjects.Rectangle;
   private dropLabel!: Phaser.GameObjects.Text;
   private shotsSinceDrop = 0;
+  private difficulty: Difficulty = DIFFICULTY.DEFAULT;
+  private palette: BubbleColor[] = [...GAME.BUBBLE_COLOR_LIST];
+  private shotInterval: number = GAME.ROW_DROP.SHOT_INTERVAL;
 
   constructor() {
     super(KEY.SCENE.GAME);
@@ -39,6 +43,20 @@ export class Game extends Phaser.Scene {
     this.projectile = undefined;
     this.velocity.set(0, 0);
 
+    const storedDifficulty: unknown = this.registry.get(
+      KEY.REGISTRY.DIFFICULTY,
+    );
+
+    this.difficulty = isDifficulty(storedDifficulty)
+      ? storedDifficulty
+      : DIFFICULTY.DEFAULT;
+    this.registry.set(KEY.REGISTRY.DIFFICULTY, this.difficulty);
+
+    const preset = DIFFICULTY.PRESETS[this.difficulty];
+
+    this.palette = GAME.BUBBLE_COLOR_LIST.slice(0, preset.colorCount);
+    this.shotInterval = preset.shotInterval;
+
     // The canvas renders at RENDER_SCALE, but the game world stays 800x600.
     this.cameras.main
       .setZoom(GAME.RENDER_SCALE)
@@ -46,8 +64,8 @@ export class Game extends Phaser.Scene {
 
     this.createBackground();
 
-    this.board = new Board(this);
-    const bubbles = this.board.populate();
+    this.board = new Board(this, this.palette);
+    const bubbles = this.board.populate(preset.startRows);
     this.animateIntro(bubbles);
 
     this.createDangerLine();
@@ -269,6 +287,7 @@ export class Game extends Phaser.Scene {
   private renderScore() {
     render(
       <Score
+        difficulty={this.difficulty}
         onReady={(setScore) => {
           this.setScore = setScore;
         }}
@@ -384,7 +403,7 @@ export class Game extends Phaser.Scene {
 
     this.shotsSinceDrop += 1;
 
-    if (this.shotsSinceDrop >= GAME.ROW_DROP.SHOT_INTERVAL) {
+    if (this.shotsSinceDrop >= this.shotInterval) {
       this.shotsSinceDrop = 0;
       this.dropRow();
       return;
@@ -429,7 +448,7 @@ export class Game extends Phaser.Scene {
       return;
     }
 
-    const remaining = GAME.ROW_DROP.SHOT_INTERVAL - this.shotsSinceDrop;
+    const remaining = this.shotInterval - this.shotsSinceDrop;
 
     this.dropLabel.setText(
       `New row in ${String(remaining)} ${remaining === 1 ? 'shot' : 'shots'}`,
@@ -508,9 +527,9 @@ export class Game extends Phaser.Scene {
     const colors = this.board.getColors();
 
     if (colors.length === 0) {
-      const index = Phaser.Math.Between(0, GAME.BUBBLE_COLOR_LIST.length - 1);
+      const index = Phaser.Math.Between(0, this.palette.length - 1);
 
-      return GAME.BUBBLE_COLOR_LIST[index];
+      return this.palette[index];
     }
 
     return colors[Phaser.Math.Between(0, colors.length - 1)];
@@ -655,31 +674,57 @@ export class Game extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(GAME.DEPTH.OVERLAY_TEXT);
 
-    const buttonY = centerY + 80;
+    this.createResultButton(centerX, centerY + 60, 'Play Again', () => {
+      this.scene.restart();
+    });
+
+    this.createResultButton(
+      centerX,
+      centerY + 132,
+      'Menu',
+      () => {
+        this.scene.start(KEY.SCENE.MENU);
+      },
+      true,
+    );
+  }
+
+  private createResultButton(
+    centerX: number,
+    y: number,
+    label: string,
+    onClick: () => void,
+    secondary = false,
+  ) {
+    const fill = secondary ? 0x1e293b : 0x2563eb;
+    const hoverFill = secondary ? 0x334155 : 0x3b82f6;
+
     const button = this.add
-      .rectangle(centerX, buttonY, 220, 64, 0x2563eb)
+      .rectangle(centerX, y, 220, 64, fill)
       .setDepth(GAME.DEPTH.OVERLAY_TEXT)
       .setInteractive({ useHandCursor: true });
 
+    if (secondary) {
+      button.setStrokeStyle(2, 0x475569);
+    }
+
     button.on('pointerover', () => {
-      button.setFillStyle(0x3b82f6);
+      button.setFillStyle(hoverFill);
       this.sound.play(KEY.AUDIO.HOVER, { volume: 0.6 });
     });
 
     button.on('pointerout', () => {
-      button.setFillStyle(0x2563eb);
+      button.setFillStyle(fill);
     });
 
     button.on('pointerup', () => {
       this.sound.play(KEY.AUDIO.CLICK, { volume: 0.7 });
 
-      this.time.delayedCall(0, () => {
-        this.scene.restart();
-      });
+      this.time.delayedCall(0, onClick);
     });
 
     this.add
-      .text(centerX, buttonY, 'Play Again', {
+      .text(centerX, y, label, {
         fontFamily: GAME.FONT_FAMILY,
         fontSize: 24,
         fontStyle: 'bold',

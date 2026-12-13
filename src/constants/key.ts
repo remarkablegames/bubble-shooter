@@ -12,6 +12,10 @@ export const AUDIO = {
   WIN: 'sounds/win.mp3',
 } as const;
 
+export const REGISTRY = {
+  DIFFICULTY: 'difficulty',
+} as const;
+
 export const TEXTURE = {
   BUBBLE: {
     RED: 'BubbleRed',
@@ -25,9 +29,10 @@ export const TEXTURE = {
 
 export const SCENE = {
   BOOT: 'Boot',
+  MENU: 'Menu',
   GAME: 'Game',
 } as const;
 
 export const STORAGE = {
-  HIGH_SCORE: 'org.remarkablegames.bubble-shooter:high-score',
+  SAVE: 'org.remarkablegames.bubble-shooter',
 } as const;
