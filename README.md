@@ -21,6 +21,7 @@ Or download for desktop:
 
 ## How to Play
 
+- Select a difficulty: **Easy**, **Normal**, or **Hard**
 - Move or drag to aim the cannon, then click or release to shoot
 - Match 3+ bubbles of the same color to pop them
 - Bubbles left floating after a pop drop for bonus points
@@ -28,6 +29,10 @@ Or download for desktop:
 
 ## Features
 
+- 3 difficulty modes:
+  - **Easy**: 5 starting rows, 5 colors, new row every 12 shots
+  - **Normal**: 5 starting rows, 6 colors, new row every 8 shots
+  - **Hard**: 6 starting rows, 6 colors, new row every 6 shots
 - Hex-grid board starting with 5 rows and 6 bubble colors
 - Dotted aiming guide, wall bounces, and a preview of the landing spot
 - Grid-snapped shots with wall reflections
