@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { render } from 'phaser-jsx';
 
 import { Score } from '../components';
-import { DIFFICULTY, GAME, KEY } from '../constants';
+import { DIFFICULTY, GAME, KEY, THEME } from '../constants';
 import { Bubble } from '../gameobjects';
 import { Board } from '../systems';
 import type { BubbleColor, Difficulty, SetScore } from '../types';
@@ -144,11 +144,28 @@ export class Game extends Phaser.Scene {
     const { WIDTH, HEIGHT } = GAME.VIEWPORT;
     const background = this.add.graphics().setDepth(GAME.DEPTH.BACKGROUND);
 
-    background.fillGradientStyle(0x0b1026, 0x0b1026, 0x1e1b4b, 0x1e1b4b, 1);
+    background.fillGradientStyle(
+      THEME.OCEAN.SURFACE,
+      THEME.OCEAN.SURFACE,
+      THEME.OCEAN.DEEP,
+      THEME.OCEAN.DEEP,
+      1,
+    );
     background.fillRect(0, 0, WIDTH, HEIGHT);
 
+    // Sunlight filtering down through the water.
+    background.fillStyle(THEME.OCEAN.RAY, 0.035);
+    background.fillTriangle(360, 0, 520, 0, 120, HEIGHT);
+    background.fillTriangle(600, 0, 700, 0, 380, HEIGHT);
+
+    background.fillStyle(THEME.OCEAN.GLOW, 0.06);
+    background.fillCircle(GAME.SHOOTER.X, GAME.SHOOTER.Y - 20, 250);
+
     for (let index = 0; index < 70; index++) {
-      background.fillStyle(0xffffff, Phaser.Math.FloatBetween(0.05, 0.22));
+      background.fillStyle(
+        THEME.OCEAN.FOAM,
+        Phaser.Math.FloatBetween(0.05, 0.2),
+      );
       background.fillCircle(
         Phaser.Math.Between(0, WIDTH),
         Phaser.Math.Between(0, HEIGHT - 80),
@@ -156,19 +173,29 @@ export class Game extends Phaser.Scene {
       );
     }
 
-    background.fillStyle(0x3b82f6, 0.04);
-    background.fillCircle(GAME.SHOOTER.X, GAME.SHOOTER.Y - 20, 240);
+    for (let index = 0; index < 6; index++) {
+      background.lineStyle(
+        Phaser.Math.FloatBetween(1, 2),
+        THEME.OCEAN.FOAM,
+        Phaser.Math.FloatBetween(0.04, 0.1),
+      );
+      background.strokeCircle(
+        Phaser.Math.Between(0, WIDTH),
+        Phaser.Math.Between(0, HEIGHT - 80),
+        Phaser.Math.FloatBetween(18, 70),
+      );
+    }
 
-    background.fillStyle(0x020617, 0.35);
+    background.fillStyle(THEME.OCEAN.ABYSS, 0.35);
     background.fillRect(0, 0, WIDTH, GAME.BOARD.TOP);
-    background.fillStyle(0x334155, 0.3);
+    background.fillStyle(THEME.OCEAN.FOAM, 0.14);
     background.fillRect(0, GAME.BOARD.TOP - 1, WIDTH, 1);
   }
 
   private createDangerLine() {
     const line = this.add.graphics().setDepth(GAME.DEPTH.DANGER_LINE);
 
-    line.lineStyle(2, 0xef4444, 0.3);
+    line.lineStyle(2, THEME.OCEAN.DANGER, 0.42);
 
     for (let x = 12; x < GAME.VIEWPORT.WIDTH; x += 28) {
       line.lineBetween(
@@ -184,14 +211,14 @@ export class Game extends Phaser.Scene {
     const { X, Y } = GAME.SHOOTER;
 
     this.add
-      .circle(X, Y, 30, 0x0f172a, 0.95)
-      .setStrokeStyle(3, 0x334155)
+      .circle(X, Y, 30, THEME.CANNON.BASE, 0.95)
+      .setStrokeStyle(3, THEME.CANNON.BORDER)
       .setDepth(GAME.DEPTH.CANNON);
 
-    this.add.circle(X, Y, 20, 0x1e293b).setDepth(GAME.DEPTH.CANNON);
+    this.add.circle(X, Y, 20, THEME.CANNON.INNER).setDepth(GAME.DEPTH.CANNON);
 
     this.cannonBarrel = this.add
-      .rectangle(X, Y, 14, 46, 0x64748b)
+      .rectangle(X, Y, 14, 46, THEME.CANNON.BARREL)
       .setOrigin(0.5, 1)
       .setDepth(GAME.DEPTH.BARREL);
   }
@@ -201,7 +228,7 @@ export class Game extends Phaser.Scene {
       .text(GAME.PREVIEW.X, GAME.PREVIEW.Y - 34, 'Next bubble', {
         fontFamily: GAME.FONT_FAMILY,
         fontSize: 14,
-        color: '#94a3b8',
+        color: THEME.TEXT.SECONDARY,
         resolution: GAME.RENDER_SCALE,
       })
       .setOrigin(0.5)
@@ -224,7 +251,7 @@ export class Game extends Phaser.Scene {
       .text(20, GAME.VIEWPORT.HEIGHT - 16, 'Aim and release to shoot', {
         fontFamily: GAME.FONT_FAMILY,
         fontSize: 14,
-        color: '#64748b',
+        color: THEME.TEXT.DIM,
         resolution: GAME.RENDER_SCALE,
       })
       .setOrigin(0, 0.5)
@@ -236,7 +263,7 @@ export class Game extends Phaser.Scene {
       .text(GAME.VIEWPORT.WIDTH - 20, GAME.VIEWPORT.HEIGHT - 16, '', {
         fontFamily: GAME.FONT_FAMILY,
         fontSize: 14,
-        color: '#64748b',
+        color: THEME.TEXT.DIM,
         resolution: GAME.RENDER_SCALE,
       })
       .setOrigin(1, 0.5)
@@ -640,7 +667,7 @@ export class Game extends Phaser.Scene {
     const centerY = HEIGHT / 2;
 
     this.add
-      .rectangle(centerX, centerY, WIDTH, HEIGHT, 0x020617, 0.72)
+      .rectangle(centerX, centerY, WIDTH, HEIGHT, THEME.OVERLAY.BACKDROP, 0.8)
       .setDepth(GAME.DEPTH.OVERLAY);
 
     this.add
@@ -652,7 +679,7 @@ export class Game extends Phaser.Scene {
           fontFamily: GAME.FONT_FAMILY,
           fontSize: 56,
           fontStyle: 'bold',
-          color: '#f8fafc',
+          color: THEME.TEXT.PRIMARY,
           resolution: GAME.RENDER_SCALE,
         },
       )
@@ -667,7 +694,7 @@ export class Game extends Phaser.Scene {
         {
           fontFamily: GAME.FONT_FAMILY,
           fontSize: 20,
-          color: '#94a3b8',
+          color: THEME.TEXT.SECONDARY,
           resolution: GAME.RENDER_SCALE,
         },
       )
@@ -696,17 +723,21 @@ export class Game extends Phaser.Scene {
     onClick: () => void,
     secondary = false,
   ) {
-    const fill = secondary ? 0x1e293b : 0x2563eb;
-    const hoverFill = secondary ? 0x334155 : 0x3b82f6;
+    const fill = secondary ? THEME.OVERLAY.SECONDARY : THEME.OCEAN.CORAL;
+    const hoverFill = secondary
+      ? THEME.OVERLAY.SECONDARY_HOVER
+      : THEME.OCEAN.CORAL_HOVER;
 
     const button = this.add
       .rectangle(centerX, y, 220, 64, fill)
       .setDepth(GAME.DEPTH.OVERLAY_TEXT)
       .setInteractive({ useHandCursor: true });
 
-    if (secondary) {
-      button.setStrokeStyle(2, 0x475569);
-    }
+    button.setStrokeStyle(
+      2,
+      secondary ? THEME.OVERLAY.SECONDARY_BORDER : THEME.OCEAN.SAND,
+      secondary ? 1 : 0.8,
+    );
 
     button.on('pointerover', () => {
       button.setFillStyle(hoverFill);
@@ -728,7 +759,7 @@ export class Game extends Phaser.Scene {
         fontFamily: GAME.FONT_FAMILY,
         fontSize: 24,
         fontStyle: 'bold',
-        color: '#ffffff',
+        color: THEME.TEXT.ON_ACCENT,
         resolution: GAME.RENDER_SCALE,
       })
       .setOrigin(0.5)

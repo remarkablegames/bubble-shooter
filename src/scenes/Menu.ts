@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 
-import { DIFFICULTY, GAME, KEY } from '../constants';
+import { DIFFICULTY, GAME, KEY, THEME } from '../constants';
 import type { Difficulty } from '../types';
 import { isDifficulty, readHighScore } from '../utils';
 
@@ -51,11 +51,32 @@ export class Menu extends Phaser.Scene {
     const { WIDTH, HEIGHT } = GAME.VIEWPORT;
     const background = this.add.graphics().setDepth(GAME.DEPTH.BACKGROUND);
 
-    background.fillGradientStyle(0x0b1026, 0x0b1026, 0x1e1b4b, 0x1e1b4b, 1);
+    background.fillGradientStyle(
+      THEME.OCEAN.SURFACE,
+      THEME.OCEAN.SURFACE,
+      THEME.OCEAN.DEEP,
+      THEME.OCEAN.DEEP,
+      1,
+    );
     background.fillRect(0, 0, WIDTH, HEIGHT);
 
+    // Sunlight filtering down through the water.
+    background.fillStyle(THEME.OCEAN.RAY, 0.045);
+    background.fillTriangle(330, 0, 500, 0, 120, HEIGHT);
+    background.fillTriangle(560, 0, 680, 0, 330, HEIGHT);
+    background.fillTriangle(700, 0, 780, 0, 540, HEIGHT);
+
+    background.fillStyle(THEME.OCEAN.SAND, 0.05);
+    background.fillCircle(WIDTH - 110, 10, 150);
+
+    background.fillStyle(THEME.OCEAN.GLOW, 0.08);
+    background.fillCircle(WIDTH / 2, 280, 300);
+
     for (let index = 0; index < 90; index++) {
-      background.fillStyle(0xffffff, Phaser.Math.FloatBetween(0.05, 0.22));
+      background.fillStyle(
+        THEME.OCEAN.FOAM,
+        Phaser.Math.FloatBetween(0.05, 0.2),
+      );
       background.fillCircle(
         Phaser.Math.Between(0, WIDTH),
         Phaser.Math.Between(0, HEIGHT),
@@ -63,8 +84,18 @@ export class Menu extends Phaser.Scene {
       );
     }
 
-    background.fillStyle(0x3b82f6, 0.06);
-    background.fillCircle(WIDTH / 2, 280, 290);
+    for (let index = 0; index < 7; index++) {
+      background.lineStyle(
+        Phaser.Math.FloatBetween(1, 2),
+        THEME.OCEAN.FOAM,
+        Phaser.Math.FloatBetween(0.04, 0.1),
+      );
+      background.strokeCircle(
+        Phaser.Math.Between(0, WIDTH),
+        Phaser.Math.Between(0, HEIGHT),
+        Phaser.Math.FloatBetween(18, 70),
+      );
+    }
   }
 
   private createTitle() {
@@ -75,12 +106,12 @@ export class Menu extends Phaser.Scene {
         fontFamily: GAME.FONT_FAMILY,
         fontSize: 64,
         fontStyle: 'bold',
-        color: '#f8fafc',
+        color: THEME.TEXT.PRIMARY,
         resolution: GAME.RENDER_SCALE,
         shadow: {
           offsetX: 0,
           offsetY: 4,
-          color: '#000000',
+          color: THEME.TEXT.SHADOW,
           blur: 12,
           fill: true,
         },
@@ -92,7 +123,7 @@ export class Menu extends Phaser.Scene {
       .text(WIDTH / 2, 164, 'Aim, match, and clear the screen!', {
         fontFamily: GAME.FONT_FAMILY,
         fontSize: 18,
-        color: '#94a3b8',
+        color: THEME.TEXT.SECONDARY,
         resolution: GAME.RENDER_SCALE,
       })
       .setOrigin(0.5)
@@ -102,7 +133,7 @@ export class Menu extends Phaser.Scene {
       .text(WIDTH / 2, 228, 'Choose difficulty:', {
         fontFamily: GAME.FONT_FAMILY,
         fontSize: 14,
-        color: '#64748b',
+        color: THEME.TEXT.MUTED,
         resolution: GAME.RENDER_SCALE,
       })
       .setOrigin(0.5)
@@ -124,8 +155,8 @@ export class Menu extends Phaser.Scene {
       const x = startX + index * (cardWidth + gap);
 
       const background = this.add
-        .rectangle(x, cardY, cardWidth, cardHeight, 0x0f172a)
-        .setStrokeStyle(2, 0x334155)
+        .rectangle(x, cardY, cardWidth, cardHeight, THEME.CARD.BASE)
+        .setStrokeStyle(2, THEME.CARD.BORDER)
         .setDepth(GAME.DEPTH.HUD)
         .setInteractive({ useHandCursor: true });
 
@@ -134,7 +165,7 @@ export class Menu extends Phaser.Scene {
           fontFamily: GAME.FONT_FAMILY,
           fontSize: 24,
           fontStyle: 'bold',
-          color: '#e2e8f0',
+          color: THEME.TEXT.SECONDARY,
           resolution: GAME.RENDER_SCALE,
         })
         .setOrigin(0.5)
@@ -144,7 +175,7 @@ export class Menu extends Phaser.Scene {
         .text(x, cardY + 20, preset.description, {
           fontFamily: GAME.FONT_FAMILY,
           fontSize: 13,
-          color: '#94a3b8',
+          color: THEME.TEXT.MUTED,
           align: 'center',
           resolution: GAME.RENDER_SCALE,
         })
@@ -173,7 +204,7 @@ export class Menu extends Phaser.Scene {
       .text(WIDTH / 2, 374, '', {
         fontFamily: GAME.FONT_FAMILY,
         fontSize: 14,
-        color: '#cbd5e1',
+        color: THEME.TEXT.SECONDARY,
         resolution: GAME.RENDER_SCALE,
       })
       .setOrigin(0.5)
@@ -183,7 +214,7 @@ export class Menu extends Phaser.Scene {
       .text(WIDTH / 2, 400, '', {
         fontFamily: GAME.FONT_FAMILY,
         fontSize: 14,
-        color: '#64748b',
+        color: THEME.TEXT.MUTED,
         resolution: GAME.RENDER_SCALE,
       })
       .setOrigin(0.5)
@@ -195,17 +226,18 @@ export class Menu extends Phaser.Scene {
     const buttonY = 464;
 
     const button = this.add
-      .rectangle(WIDTH / 2, buttonY, 220, 64, 0x2563eb)
+      .rectangle(WIDTH / 2, buttonY, 220, 64, THEME.OCEAN.CORAL)
+      .setStrokeStyle(2, THEME.OCEAN.SAND, 0.8)
       .setDepth(GAME.DEPTH.HUD)
       .setInteractive({ useHandCursor: true });
 
     button.on('pointerover', () => {
-      button.setFillStyle(0x3b82f6);
+      button.setFillStyle(THEME.OCEAN.CORAL_HOVER);
       this.sound.play(KEY.AUDIO.HOVER, { volume: 0.5 });
     });
 
     button.on('pointerout', () => {
-      button.setFillStyle(0x2563eb);
+      button.setFillStyle(THEME.OCEAN.CORAL);
     });
 
     button.on('pointerup', () => {
@@ -218,7 +250,7 @@ export class Menu extends Phaser.Scene {
         fontFamily: GAME.FONT_FAMILY,
         fontSize: 24,
         fontStyle: 'bold',
-        color: '#ffffff',
+        color: THEME.TEXT.ON_ACCENT,
         resolution: GAME.RENDER_SCALE,
       })
       .setOrigin(0.5)
@@ -228,7 +260,7 @@ export class Menu extends Phaser.Scene {
       .text(WIDTH / 2, 556, 'Move to aim · Click or tap to shoot', {
         fontFamily: GAME.FONT_FAMILY,
         fontSize: 14,
-        color: '#64748b',
+        color: THEME.TEXT.DIM,
         resolution: GAME.RENDER_SCALE,
       })
       .setOrigin(0.5)
@@ -267,12 +299,22 @@ export class Menu extends Phaser.Scene {
 
       const selected = difficulty === this.selectedDifficulty;
       const hovered = difficulty === this.hoveredDifficulty;
+      const fill = selected
+        ? THEME.CARD.SELECTED
+        : hovered
+          ? THEME.CARD.HOVER
+          : THEME.CARD.BASE;
+      const border = selected
+        ? THEME.CARD.SELECTED_BORDER
+        : hovered
+          ? THEME.CARD.HOVER_BORDER
+          : THEME.CARD.BORDER;
 
-      card.background
-        .setFillStyle(selected ? 0x1e3a8a : hovered ? 0x172033 : 0x0f172a)
-        .setStrokeStyle(2, selected ? 0x60a5fa : hovered ? 0x475569 : 0x334155);
-      card.title.setColor(selected ? '#ffffff' : '#e2e8f0');
-      card.description.setColor(selected ? '#bfdbfe' : '#94a3b8');
+      card.background.setFillStyle(fill).setStrokeStyle(2, border);
+      card.title.setColor(selected ? THEME.TEXT.PRIMARY : THEME.TEXT.SECONDARY);
+      card.description.setColor(
+        selected ? THEME.TEXT.SECONDARY : THEME.TEXT.MUTED,
+      );
     }
   }
 }

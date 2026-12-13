@@ -1,4 +1,5 @@
 import type { BubbleColor } from '../types';
+import * as THEME from './theme';
 
 const BUBBLE_RADIUS = 20;
 
@@ -60,12 +61,12 @@ export const SCORE = {
 } as const;
 
 export const BUBBLE_COLOR_VALUES = {
-  RED: 0xef4444,
-  ORANGE: 0xf97316,
-  YELLOW: 0xfacc15,
-  GREEN: 0x22c55e,
-  BLUE: 0x3b82f6,
-  PURPLE: 0xa855f7,
+  RED: THEME.BUBBLE.CORAL,
+  ORANGE: THEME.BUBBLE.MANGO,
+  YELLOW: THEME.BUBBLE.SUNSHINE,
+  GREEN: THEME.BUBBLE.SEAFOAM,
+  BLUE: THEME.BUBBLE.LAGOON,
+  PURPLE: THEME.BUBBLE.ORCHID,
 } as const;
 
 export const BUBBLE_COLOR_LIST: BubbleColor[] = [

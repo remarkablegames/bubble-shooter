@@ -1,6 +1,6 @@
 import { Container, Text, useEffect, useState } from 'phaser-jsx';
 
-import { DIFFICULTY, GAME } from '../constants';
+import { DIFFICULTY, GAME, THEME } from '../constants';
 import type { Difficulty, SetScore } from '../types';
 import { readHighScore, saveHighScore } from '../utils';
 
@@ -31,12 +31,12 @@ export function Score({
         style={{
           fontFamily: GAME.FONT_FAMILY,
           fontSize: 24,
-          color: '#f8fafc',
+          color: THEME.TEXT.PRIMARY,
           resolution: GAME.RENDER_SCALE,
           shadow: {
             offsetX: 0,
             offsetY: 2,
-            color: '#000000',
+            color: THEME.TEXT.SHADOW,
             blur: 6,
             fill: true,
           },
@@ -50,7 +50,7 @@ export function Score({
         style={{
           fontFamily: GAME.FONT_FAMILY,
           fontSize: 16,
-          color: '#94a3b8',
+          color: THEME.TEXT.SECONDARY,
           resolution: GAME.RENDER_SCALE,
         }}
       />
@@ -64,7 +64,7 @@ export function Score({
         style={{
           fontFamily: GAME.FONT_FAMILY,
           fontSize: 14,
-          color: '#64748b',
+          color: THEME.TEXT.MUTED,
           resolution: GAME.RENDER_SCALE,
         }}
       />

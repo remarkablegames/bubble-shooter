@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 
-import { GAME } from './constants';
+import { GAME, THEME } from './constants';
 import * as scenes from './scenes';
 
 new Phaser.Game({
@@ -14,7 +14,7 @@ new Phaser.Game({
     ...Object.values(scenes).filter((scene) => scene !== scenes.Boot),
   ],
   disableContextMenu: import.meta.env.PROD,
-  backgroundColor: '#0b1026',
+  backgroundColor: THEME.CSS.BACKGROUND,
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
