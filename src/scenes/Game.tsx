@@ -36,6 +36,7 @@ export class Game extends Phaser.Scene {
 
   create() {
     this.playMusic();
+    this.sound.play(KEY.AUDIO.POP, { volume: 0.4 });
 
     this.phase = 'ready';
     this.aimAngle = 0;
