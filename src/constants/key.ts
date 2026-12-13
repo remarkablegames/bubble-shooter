@@ -6,6 +6,7 @@ export const AUDIO = {
   HOVER: 'sounds/hover.mp3',
   LAND: 'sounds/land.mp3',
   LOSE: 'sounds/lose.mp3',
+  MUSIC: 'music/marimba',
   POP: 'sounds/pop.mp3',
   SHOOT: 'sounds/shoot.mp3',
   WIN: 'sounds/win.mp3',

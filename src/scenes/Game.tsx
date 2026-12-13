@@ -31,6 +31,8 @@ export class Game extends Phaser.Scene {
   }
 
   create() {
+    this.playMusic();
+
     this.phase = 'ready';
     this.aimAngle = 0;
     this.shotsSinceDrop = 0;
@@ -101,6 +103,23 @@ export class Game extends Phaser.Scene {
     if (y <= GAME.BOARD.TOP + radius) {
       this.attachProjectile(null);
     }
+  }
+
+  private playMusic() {
+    if (this.cache.audio.exists(KEY.AUDIO.MUSIC)) {
+      return;
+    }
+
+    this.load.audio(
+      KEY.AUDIO.MUSIC,
+      ['ogg', 'mp3'].map((extension) => `${KEY.AUDIO.MUSIC}.${extension}`),
+    );
+
+    this.load.once(`filecomplete-audio-${KEY.AUDIO.MUSIC}`, () => {
+      this.sound.play(KEY.AUDIO.MUSIC, { loop: true, volume: 0.5 });
+    });
+
+    this.load.start();
   }
 
   private createBackground() {

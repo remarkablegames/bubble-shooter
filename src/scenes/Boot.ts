@@ -8,9 +8,11 @@ export class Boot extends Phaser.Scene {
   }
 
   preload() {
-    Object.values(KEY.AUDIO).forEach((sound) => {
-      this.load.audio(sound, sound);
-    });
+    Object.values(KEY.AUDIO)
+      .filter((sound) => sound.startsWith('sounds'))
+      .forEach((sound) => {
+        this.load.audio(sound, sound);
+      });
   }
 
   create() {
