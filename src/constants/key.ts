@@ -1,5 +1,16 @@
 import type { BubbleColor } from '../types';
 
+export const AUDIO = {
+  CLICK: 'sounds/click.mp3',
+  DROP: 'sounds/drop.mp3',
+  HOVER: 'sounds/hover.mp3',
+  LAND: 'sounds/land.mp3',
+  LOSE: 'sounds/lose.mp3',
+  POP: 'sounds/pop.mp3',
+  SHOOT: 'sounds/shoot.mp3',
+  WIN: 'sounds/win.mp3',
+} as const;
+
 export const TEXTURE = {
   BUBBLE: {
     RED: 'BubbleRed',

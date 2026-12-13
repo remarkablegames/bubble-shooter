@@ -300,6 +300,7 @@ export class Game extends Phaser.Scene {
     const originX = GAME.SHOOTER.X + direction.x * GAME.SHOOTER.LOADED_OFFSET;
     const originY = GAME.SHOOTER.Y + direction.y * GAME.SHOOTER.LOADED_OFFSET;
 
+    this.sound.play(KEY.AUDIO.SHOOT, { volume: 0.4 });
     this.aimGuide.clear();
     this.loadedBubble.setVisible(false);
     this.phase = 'shooting';
@@ -331,6 +332,7 @@ export class Game extends Phaser.Scene {
     }
 
     this.board.placeBubble(projectile, cell.row, cell.col);
+    this.sound.play(KEY.AUDIO.LAND, { volume: 0.3 });
     this.resolveShot(projectile);
   }
 
@@ -373,6 +375,8 @@ export class Game extends Phaser.Scene {
   }
 
   private dropRow() {
+    this.sound.play(KEY.AUDIO.POP, { volume: 0.4 });
+
     this.phase = 'dropping';
     this.aimGuide.clear();
 
@@ -448,6 +452,8 @@ export class Game extends Phaser.Scene {
   }
 
   private dropBubbles(bubbles: Bubble[]) {
+    this.sound.play(KEY.AUDIO.DROP, { volume: 0.4 });
+
     for (const bubble of bubbles) {
       this.tweens.add({
         targets: bubble,
@@ -581,6 +587,10 @@ export class Game extends Phaser.Scene {
     this.aimGuide.clear();
     this.loadedBubble.setVisible(false);
 
+    this.sound.play(result === 'win' ? KEY.AUDIO.WIN : KEY.AUDIO.LOSE, {
+      volume: result === 'win' ? 0.6 : 0.7,
+    });
+
     this.time.delayedCall(300, () => {
       this.showResult(result);
     });
@@ -634,6 +644,7 @@ export class Game extends Phaser.Scene {
 
     button.on('pointerover', () => {
       button.setFillStyle(0x3b82f6);
+      this.sound.play(KEY.AUDIO.HOVER, { volume: 0.6 });
     });
 
     button.on('pointerout', () => {
@@ -641,6 +652,8 @@ export class Game extends Phaser.Scene {
     });
 
     button.on('pointerup', () => {
+      this.sound.play(KEY.AUDIO.CLICK, { volume: 0.7 });
+
       this.time.delayedCall(0, () => {
         this.scene.restart();
       });

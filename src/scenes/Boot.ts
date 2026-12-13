@@ -7,6 +7,12 @@ export class Boot extends Phaser.Scene {
     super(KEY.SCENE.BOOT);
   }
 
+  preload() {
+    Object.values(KEY.AUDIO).forEach((sound) => {
+      this.load.audio(sound, sound);
+    });
+  }
+
   create() {
     this.createBubbleTextures();
     this.scene.start(KEY.SCENE.GAME);
