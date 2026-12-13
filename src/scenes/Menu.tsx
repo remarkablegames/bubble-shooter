@@ -14,9 +14,9 @@ interface DifficultyCard {
 export class Menu extends Phaser.Scene {
   private selectedDifficulty: Difficulty = DIFFICULTY.DEFAULT;
   private hoveredDifficulty?: Difficulty;
-  private cards = new Map<Difficulty, DifficultyCard>();
-  private detailText!: Phaser.GameObjects.Text;
-  private bestText!: Phaser.GameObjects.Text;
+  private difficultyCards = new Map<Difficulty, DifficultyCard>();
+  private difficultyInfoText!: Phaser.GameObjects.Text;
+  private highScoreText!: Phaser.GameObjects.Text;
 
   constructor() {
     super(KEY.SCENE.MENU);
@@ -38,7 +38,7 @@ export class Menu extends Phaser.Scene {
       ? storedDifficulty
       : DIFFICULTY.DEFAULT;
     this.hoveredDifficulty = undefined;
-    this.cards.clear();
+    this.difficultyCards.clear();
 
     const { WIDTH } = GAME.VIEWPORT;
 
@@ -172,7 +172,7 @@ export class Menu extends Phaser.Scene {
     const cardY = 304;
 
     for (const difficulty of DIFFICULTY.ORDER) {
-      this.cards.set(difficulty, {});
+      this.difficultyCards.set(difficulty, {});
     }
 
     const cardElements = DIFFICULTY.ORDER.map((difficulty, index) => {
@@ -191,7 +191,7 @@ export class Menu extends Phaser.Scene {
             depth={GAME.DEPTH.HUD}
             input={{ useHandCursor: true }}
             ref={(background) => {
-              const card = this.cards.get(difficulty);
+              const card = this.difficultyCards.get(difficulty);
               if (card) {
                 card.background = background;
               }
@@ -227,7 +227,7 @@ export class Menu extends Phaser.Scene {
             originY={0.5}
             depth={GAME.DEPTH.HUD + 1}
             ref={(title) => {
-              const card = this.cards.get(difficulty);
+              const card = this.difficultyCards.get(difficulty);
               if (card) {
                 card.title = title;
               }
@@ -249,7 +249,7 @@ export class Menu extends Phaser.Scene {
             originY={0.5}
             depth={GAME.DEPTH.HUD + 1}
             ref={(description) => {
-              const card = this.cards.get(difficulty);
+              const card = this.difficultyCards.get(difficulty);
               if (card) {
                 card.description = description;
               }
@@ -277,7 +277,7 @@ export class Menu extends Phaser.Scene {
           originY={0.5}
           depth={GAME.DEPTH.HUD}
           ref={(text) => {
-            this.detailText = text;
+            this.difficultyInfoText = text;
           }}
         />
 
@@ -295,7 +295,7 @@ export class Menu extends Phaser.Scene {
           originY={0.5}
           depth={GAME.DEPTH.HUD}
           ref={(text) => {
-            this.bestText = text;
+            this.highScoreText = text;
           }}
         />
       </Fragment>,
@@ -385,19 +385,22 @@ export class Menu extends Phaser.Scene {
 
     const preset = DIFFICULTY.PRESETS[difficulty];
 
-    this.detailText.setText(
+    this.difficultyInfoText.setText(
       [
         `${String(preset.startRows)} starting rows`,
         `${String(preset.colorCount)} colors`,
         `New row every ${String(preset.shotInterval)} shots`,
       ].join(' · '),
     );
-    this.bestText.setText(`High Score: ${String(readHighScore(difficulty))}`);
+
+    this.highScoreText.setText(
+      `High Score: ${String(readHighScore(difficulty))}`,
+    );
   }
 
   private updateCardStyles() {
     for (const difficulty of DIFFICULTY.ORDER) {
-      const card = this.cards.get(difficulty);
+      const card = this.difficultyCards.get(difficulty);
 
       if (!card) {
         continue;
