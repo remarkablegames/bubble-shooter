@@ -30,6 +30,7 @@ const ODD_ROW_OFFSETS = [
 export class Board {
   private readonly scene: Phaser.Scene;
   private readonly grid: (Bubble | null)[][];
+  private parityOffset = 0;
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
@@ -81,7 +82,8 @@ export class Board {
   }
 
   getNeighbors(row: number, col: number): Cell[] {
-    const offsets = row % 2 === 0 ? EVEN_ROW_OFFSETS : ODD_ROW_OFFSETS;
+    const offsets =
+      this.getParity(row) === 0 ? EVEN_ROW_OFFSETS : ODD_ROW_OFFSETS;
     const neighbors: Cell[] = [];
 
     for (const [rowOffset, colOffset] of offsets) {
@@ -107,7 +109,7 @@ export class Board {
       x:
         GAME.BOARD.BUBBLE_RADIUS +
         col * GAME.BOARD.BUBBLE_DIAMETER +
-        (row % 2) * GAME.BOARD.BUBBLE_RADIUS,
+        this.getParity(row) * GAME.BOARD.BUBBLE_RADIUS,
       y:
         GAME.BOARD.TOP + GAME.BOARD.BUBBLE_RADIUS + row * GAME.BOARD.ROW_HEIGHT,
     };
@@ -220,6 +222,27 @@ export class Board {
     return bubble;
   }
 
+  addRow(): Bubble[] {
+    // Active play never reaches the bottom row, since it is below the danger
+    // line. The slot is empty and can be dropped to make room for a new row.
+    this.grid.pop();
+    this.parityOffset ^= 1;
+
+    this.grid.unshift(Array<Bubble | null>(this.getRowSize(0)).fill(null));
+
+    for (let row = 1; row < this.grid.length; row++) {
+      for (const bubble of this.grid[row]) {
+        if (bubble) {
+          bubble.row = row;
+        }
+      }
+    }
+
+    return Array.from({ length: this.getRowSize(0) }, (_, col) =>
+      this.addBubble(0, col, this.randomColor()),
+    );
+  }
+
   placeBubble(bubble: Bubble, row: number, col: number): void {
     const position = this.cellToPosition(row, col);
 
@@ -311,8 +334,12 @@ export class Board {
     return this.getBubbles().length === 0;
   }
 
+  private getParity(row: number): number {
+    return (row + this.parityOffset) % 2;
+  }
+
   private getRowSize(row: number): number {
-    return GAME.BOARD.COLUMNS - (row % 2);
+    return GAME.BOARD.COLUMNS - this.getParity(row);
   }
 
   private randomColor(): BubbleColor {

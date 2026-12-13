@@ -7,7 +7,7 @@ import { Bubble } from '../gameobjects';
 import { Board } from '../systems';
 import type { BubbleColor, SetScore } from '../types';
 
-type Phase = 'ready' | 'shooting' | 'over';
+type Phase = 'ready' | 'shooting' | 'dropping' | 'over';
 type Result = 'win' | 'lose';
 
 export class Game extends Phaser.Scene {
@@ -23,6 +23,8 @@ export class Game extends Phaser.Scene {
   private velocity = new Phaser.Math.Vector2();
   private aimGuide!: Phaser.GameObjects.Graphics;
   private cannonBarrel!: Phaser.GameObjects.Rectangle;
+  private dropLabel!: Phaser.GameObjects.Text;
+  private shotsSinceDrop = 0;
 
   constructor() {
     super(KEY.SCENE.GAME);
@@ -31,6 +33,7 @@ export class Game extends Phaser.Scene {
   create() {
     this.phase = 'ready';
     this.aimAngle = 0;
+    this.shotsSinceDrop = 0;
     this.projectile = undefined;
     this.velocity.set(0, 0);
 
@@ -51,6 +54,7 @@ export class Game extends Phaser.Scene {
     this.currentColor = this.pickColor();
     this.nextColor = this.pickColor();
     this.createBubblePreview();
+    this.createDropLabel();
 
     this.aimGuide = this.add.graphics().setDepth(GAME.DEPTH.GUIDE);
 
@@ -157,7 +161,7 @@ export class Game extends Phaser.Scene {
 
   private createBubblePreview() {
     this.add
-      .text(GAME.PREVIEW.X, GAME.PREVIEW.Y - 34, 'Next', {
+      .text(GAME.PREVIEW.X, GAME.PREVIEW.Y - 34, 'Next bubble', {
         fontFamily: GAME.FONT_FAMILY,
         fontSize: 14,
         color: '#94a3b8',
@@ -188,6 +192,20 @@ export class Game extends Phaser.Scene {
       })
       .setOrigin(0, 0.5)
       .setDepth(GAME.DEPTH.LABEL);
+  }
+
+  private createDropLabel() {
+    this.dropLabel = this.add
+      .text(GAME.VIEWPORT.WIDTH - 20, GAME.VIEWPORT.HEIGHT - 16, '', {
+        fontFamily: GAME.FONT_FAMILY,
+        fontSize: 14,
+        color: '#64748b',
+        resolution: GAME.RENDER_SCALE,
+      })
+      .setOrigin(1, 0.5)
+      .setDepth(GAME.DEPTH.LABEL);
+
+    this.updateDropLabel();
   }
 
   private animateIntro(bubbles: Bubble[]) {
@@ -343,7 +361,56 @@ export class Game extends Phaser.Scene {
       return;
     }
 
+    this.shotsSinceDrop += 1;
+
+    if (this.shotsSinceDrop >= GAME.ROW_DROP.SHOT_INTERVAL) {
+      this.shotsSinceDrop = 0;
+      this.dropRow();
+      return;
+    }
+
     this.loadNextBubble();
+  }
+
+  private dropRow() {
+    this.phase = 'dropping';
+    this.aimGuide.clear();
+
+    const added = this.board.addRow();
+
+    for (const bubble of added) {
+      bubble.y -= GAME.BOARD.ROW_HEIGHT;
+    }
+
+    this.updateDropLabel();
+
+    this.tweens.add({
+      targets: this.board.getBubbles(),
+      y: `+=${String(GAME.BOARD.ROW_HEIGHT)}`,
+      duration: GAME.ROW_DROP.DURATION,
+      ease: 'Cubic.easeInOut',
+      onComplete: () => {
+        if (this.board.getLowestBottom() > GAME.BOARD.DANGER_LINE_Y) {
+          this.finish('lose');
+          return;
+        }
+
+        this.loadNextBubble();
+      },
+    });
+  }
+
+  private updateDropLabel() {
+    if (this.phase === 'dropping') {
+      this.dropLabel.setText('New row incoming');
+      return;
+    }
+
+    const remaining = GAME.ROW_DROP.SHOT_INTERVAL - this.shotsSinceDrop;
+
+    this.dropLabel.setText(
+      `New row in ${String(remaining)} ${remaining === 1 ? 'shot' : 'shots'}`,
+    );
   }
 
   private popBubbles(bubbles: Bubble[]) {
@@ -409,6 +476,7 @@ export class Game extends Phaser.Scene {
 
     this.placeLoadedBubble();
     this.drawAimGuide();
+    this.updateDropLabel();
   }
 
   private pickColor(): BubbleColor {

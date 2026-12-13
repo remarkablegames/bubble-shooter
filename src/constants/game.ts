@@ -29,6 +29,11 @@ export const BOARD = {
   DANGER_LINE_Y: 488,
 } as const;
 
+export const ROW_DROP = {
+  SHOT_INTERVAL: 8,
+  DURATION: 320,
+} as const;
+
 export const SHOOTER = {
   X: VIEWPORT.WIDTH / 2,
   Y: 566,
@@ -39,7 +44,7 @@ export const SHOOTER = {
 
 export const PREVIEW = {
   X: 700,
-  Y: 558,
+  Y: 550,
 } as const;
 
 export const AIM = {
