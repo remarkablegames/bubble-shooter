@@ -84,6 +84,7 @@ export class Menu extends Phaser.Scene {
             fontSize: 18,
             color: THEME.TEXT.SECONDARY,
             resolution: GAME.RENDER_SCALE,
+            padding: { bottom: 4 },
           }}
           originX={0.5}
           originY={0.5}
@@ -289,6 +290,7 @@ export class Menu extends Phaser.Scene {
             fontSize: 14,
             color: THEME.TEXT.SECONDARY,
             resolution: GAME.RENDER_SCALE,
+            padding: { bottom: 4 },
           }}
           originX={0.5}
           originY={0.5}
@@ -307,6 +309,7 @@ export class Menu extends Phaser.Scene {
             fontSize: 14,
             color: THEME.TEXT.MUTED,
             resolution: GAME.RENDER_SCALE,
+            padding: { bottom: 4 },
           }}
           originX={0.5}
           originY={0.5}

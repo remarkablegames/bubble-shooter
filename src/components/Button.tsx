@@ -28,6 +28,7 @@ const TEXT_STYLE = {
   fontStyle: 'bold',
   color: THEME.TEXT.ON_ACCENT,
   resolution: GAME.RENDER_SCALE,
+  padding: { bottom: 4 },
 };
 
 interface ButtonProps {
