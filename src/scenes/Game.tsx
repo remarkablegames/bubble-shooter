@@ -710,10 +710,7 @@ export class Game extends Phaser.Scene {
           y={centerY + 60}
           width={220}
           height={64}
-          fill={THEME.OCEAN.CORAL}
-          hoverFill={THEME.OCEAN.CORAL_HOVER}
-          stroke={THEME.OCEAN.SAND}
-          strokeAlpha={0.8}
+          variant="primary"
           onClick={() => {
             this.sound.play(KEY.AUDIO.CLICK, { volume: 0.7 });
             this.time.delayedCall(0, () => this.scene.restart());
@@ -731,10 +728,7 @@ export class Game extends Phaser.Scene {
           y={centerY + 132}
           width={220}
           height={64}
-          fill={THEME.OVERLAY.SECONDARY}
-          hoverFill={THEME.OVERLAY.SECONDARY_HOVER}
-          stroke={THEME.OVERLAY.SECONDARY_BORDER}
-          strokeAlpha={1}
+          variant="secondary"
           onClick={() => {
             this.sound.play(KEY.AUDIO.CLICK, { volume: 0.7 });
             this.time.delayedCall(0, () => this.scene.start(KEY.SCENE.MENU));

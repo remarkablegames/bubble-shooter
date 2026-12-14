@@ -2,6 +2,26 @@ import { Fragment, Rectangle, Text, useRef } from 'phaser-jsx';
 
 import { GAME, THEME } from '../constants';
 
+type ButtonVariant = 'primary' | 'secondary';
+
+const VARIANTS: Record<
+  ButtonVariant,
+  { fill: number; hoverFill: number; stroke: number; strokeAlpha: number }
+> = {
+  primary: {
+    fill: THEME.OCEAN.CORAL,
+    hoverFill: THEME.OCEAN.CORAL_HOVER,
+    stroke: THEME.OCEAN.SAND,
+    strokeAlpha: 0.8,
+  },
+  secondary: {
+    fill: THEME.OVERLAY.SECONDARY,
+    hoverFill: THEME.OVERLAY.SECONDARY_HOVER,
+    stroke: THEME.OVERLAY.SECONDARY_BORDER,
+    strokeAlpha: 1,
+  },
+};
+
 const TEXT_STYLE = {
   fontFamily: GAME.FONT_FAMILY,
   fontSize: 24,
@@ -16,10 +36,7 @@ interface ButtonProps {
   width: number;
   height: number;
   children: string;
-  fill: number;
-  hoverFill: number;
-  stroke: number;
-  strokeAlpha: number;
+  variant: ButtonVariant;
   onClick: () => void;
   onHover?: () => void;
   onOut?: () => void;
@@ -33,10 +50,7 @@ export function Button({
   width,
   height,
   children,
-  fill,
-  hoverFill,
-  stroke,
-  strokeAlpha,
+  variant,
   onClick,
   onHover,
   onOut,
@@ -44,6 +58,9 @@ export function Button({
   depth,
 }: ButtonProps) {
   const buttonRef = useRef<Phaser.GameObjects.Rectangle>(null);
+
+  const { fill, hoverFill, stroke, strokeAlpha } = VARIANTS[variant];
+
   const sharedProps = {
     x,
     y,

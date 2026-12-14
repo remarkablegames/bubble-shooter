@@ -110,10 +110,7 @@ export class Menu extends Phaser.Scene {
           y={464}
           width={220}
           height={64}
-          fill={THEME.OCEAN.CORAL}
-          hoverFill={THEME.OCEAN.CORAL_HOVER}
-          stroke={THEME.OCEAN.SAND}
-          strokeAlpha={0.8}
+          variant="primary"
           onClick={() => {
             this.sound.play(KEY.AUDIO.CLICK, { volume: 0.6 });
             this.scene.start(KEY.SCENE.GAME);
