@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/logo192.png" alt="Bubble Shooter">
+  <img src="public/cover.jpeg" width="500" alt="Bubble Shooter">
 </p>
 
 # Bubble Shooter
