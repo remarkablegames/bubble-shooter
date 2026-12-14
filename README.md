@@ -21,6 +21,8 @@ Or download for desktop:
 - [macOS](https://github.com/remarkablegames/bubble-shooter/releases/latest/download/macos.zip)
 - [Linux](https://github.com/remarkablegames/bubble-shooter/releases/latest/download/linux.zip)
 
+Read the [blog post](https://remarkablegames.org/posts/bubble-shooter/) or watch the [YouTube video](https://youtu.be/1MEMt3oeVVA).
+
 ## How to Play
 
 - Select difficulty: **Easy**, **Normal**, or **Hard**
