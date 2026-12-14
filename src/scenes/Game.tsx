@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
-import { render } from 'phaser-jsx';
+import { Fragment, render } from 'phaser-jsx';
 
+import { Button } from '../components';
 import { Score } from '../components';
 import { DIFFICULTY, GAME, KEY, THEME } from '../constants';
 import { Bubble } from '../gameobjects';
@@ -702,68 +703,51 @@ export class Game extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(GAME.DEPTH.OVERLAY_TEXT);
 
-    this.createResultButton(centerX, centerY + 60, 'Play Again', () => {
-      this.scene.restart();
-    });
+    render(
+      <Fragment>
+        <Button
+          x={centerX}
+          y={centerY + 60}
+          width={220}
+          height={64}
+          fill={THEME.OCEAN.CORAL}
+          hoverFill={THEME.OCEAN.CORAL_HOVER}
+          stroke={THEME.OCEAN.SAND}
+          strokeAlpha={0.8}
+          onClick={() => {
+            this.sound.play(KEY.AUDIO.CLICK, { volume: 0.7 });
+            this.time.delayedCall(0, () => this.scene.restart());
+          }}
+          onHover={() => {
+            this.sound.play(KEY.AUDIO.HOVER, { volume: 0.6 });
+          }}
+          depth={GAME.DEPTH.HUD}
+        >
+          Play Again
+        </Button>
 
-    this.createResultButton(
-      centerX,
-      centerY + 132,
-      'Menu',
-      () => {
-        this.scene.start(KEY.SCENE.MENU);
-      },
-      true,
+        <Button
+          x={centerX}
+          y={centerY + 132}
+          width={220}
+          height={64}
+          fill={THEME.OVERLAY.SECONDARY}
+          hoverFill={THEME.OVERLAY.SECONDARY_HOVER}
+          stroke={THEME.OVERLAY.SECONDARY_BORDER}
+          strokeAlpha={1}
+          onClick={() => {
+            this.sound.play(KEY.AUDIO.CLICK, { volume: 0.7 });
+            this.time.delayedCall(0, () => this.scene.start(KEY.SCENE.MENU));
+          }}
+          onHover={() => {
+            this.sound.play(KEY.AUDIO.HOVER, { volume: 0.6 });
+          }}
+          depth={GAME.DEPTH.HUD}
+        >
+          Menu
+        </Button>
+      </Fragment>,
+      this,
     );
-  }
-
-  private createResultButton(
-    centerX: number,
-    y: number,
-    label: string,
-    onClick: () => void,
-    secondary = false,
-  ) {
-    const fill = secondary ? THEME.OVERLAY.SECONDARY : THEME.OCEAN.CORAL;
-    const hoverFill = secondary
-      ? THEME.OVERLAY.SECONDARY_HOVER
-      : THEME.OCEAN.CORAL_HOVER;
-
-    const button = this.add
-      .rectangle(centerX, y, 220, 64, fill)
-      .setDepth(GAME.DEPTH.OVERLAY_TEXT)
-      .setInteractive({ useHandCursor: true });
-
-    button.setStrokeStyle(
-      2,
-      secondary ? THEME.OVERLAY.SECONDARY_BORDER : THEME.OCEAN.SAND,
-      secondary ? 1 : 0.8,
-    );
-
-    button.on('pointerover', () => {
-      button.setFillStyle(hoverFill);
-      this.sound.play(KEY.AUDIO.HOVER, { volume: 0.6 });
-    });
-
-    button.on('pointerout', () => {
-      button.setFillStyle(fill);
-    });
-
-    button.on('pointerup', () => {
-      this.sound.play(KEY.AUDIO.CLICK, { volume: 0.7 });
-
-      this.time.delayedCall(0, onClick);
-    });
-
-    this.add
-      .text(centerX, y, label, {
-        fontFamily: GAME.FONT_FAMILY,
-        fontSize: 24,
-        fontStyle: 'bold',
-        color: THEME.TEXT.ON_ACCENT,
-        resolution: GAME.RENDER_SCALE,
-      })
-      .setOrigin(0.5)
-      .setDepth(GAME.DEPTH.OVERLAY_TEXT + 1);
   }
 }

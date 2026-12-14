@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { Fragment, Graphics, Rectangle, render, Text } from 'phaser-jsx';
 
+import { Button } from '../components';
 import { DIFFICULTY, GAME, KEY, THEME } from '../constants';
 import type { Difficulty } from '../types';
 import { isDifficulty, readHighScore } from '../utils';
@@ -103,12 +104,31 @@ export class Menu extends Phaser.Scene {
           originY={0.5}
           depth={GAME.DEPTH.HUD}
         />
+
+        <Button
+          x={WIDTH / 2}
+          y={464}
+          width={220}
+          height={64}
+          fill={THEME.OCEAN.CORAL}
+          hoverFill={THEME.OCEAN.CORAL_HOVER}
+          stroke={THEME.OCEAN.SAND}
+          strokeAlpha={0.8}
+          onClick={() => {
+            this.sound.play(KEY.AUDIO.CLICK, { volume: 0.6 });
+            this.scene.start(KEY.SCENE.GAME);
+          }}
+          onHover={() => {
+            this.sound.play(KEY.AUDIO.HOVER, { volume: 0.5 });
+          }}
+        >
+          Play
+        </Button>
       </Fragment>,
       this,
     );
 
     this.createDifficultyCards();
-    this.createPlayButton();
     this.selectDifficulty(this.selectedDifficulty, false);
   }
 
@@ -297,76 +317,6 @@ export class Menu extends Phaser.Scene {
           ref={(text) => {
             this.highScoreText = text;
           }}
-        />
-      </Fragment>,
-      this,
-    );
-  }
-
-  private createPlayButton() {
-    const { WIDTH } = GAME.VIEWPORT;
-    const buttonY = 464;
-    let button!: Phaser.GameObjects.Rectangle;
-
-    render(
-      <Fragment>
-        <Rectangle
-          x={WIDTH / 2}
-          y={buttonY}
-          width={220}
-          height={64}
-          fillColor={THEME.OCEAN.CORAL}
-          fillAlpha={1}
-          depth={GAME.DEPTH.HUD}
-          input={{ useHandCursor: true }}
-          ref={(background) => {
-            button = background;
-            background.setStrokeStyle(2, THEME.OCEAN.SAND, 0.8);
-          }}
-          onPointerOver={() => {
-            button.setFillStyle(THEME.OCEAN.CORAL_HOVER);
-            this.sound.play(KEY.AUDIO.HOVER, { volume: 0.5 });
-          }}
-          onPointerOut={() => {
-            button.setFillStyle(THEME.OCEAN.CORAL);
-          }}
-          onPointerUp={() => {
-            this.sound.play(KEY.AUDIO.CLICK, { volume: 0.6 });
-            this.scene.start(KEY.SCENE.GAME);
-          }}
-          originX={0.5}
-          originY={0.5}
-        />
-
-        <Text
-          x={WIDTH / 2}
-          y={buttonY}
-          text="Play"
-          style={{
-            fontFamily: GAME.FONT_FAMILY,
-            fontSize: 24,
-            fontStyle: 'bold',
-            color: THEME.TEXT.ON_ACCENT,
-            resolution: GAME.RENDER_SCALE,
-          }}
-          originX={0.5}
-          originY={0.5}
-          depth={GAME.DEPTH.HUD + 1}
-        />
-
-        <Text
-          x={WIDTH / 2}
-          y={556}
-          text="Move to aim · Click or tap to shoot"
-          style={{
-            fontFamily: GAME.FONT_FAMILY,
-            fontSize: 14,
-            color: THEME.TEXT.DIM,
-            resolution: GAME.RENDER_SCALE,
-          }}
-          originX={0.5}
-          originY={0.5}
-          depth={GAME.DEPTH.HUD}
         />
       </Fragment>,
       this,
