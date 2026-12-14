@@ -38,11 +38,16 @@ Or download for desktop:
 
 ## Credits
 
+### Music
+
+- [Monday Marimba by faespencer](https://pixabay.com/music/solo-instruments-monday-marimba-194523/)
+
+### Sounds
+
 - [Brass fanfare with timpani and winchimes, reverberated by u_ss015dykrt](https://pixabay.com/sound-effects/musical-brass-fanfare-with-timpani-and-winchimes-reverberated-146260/)
 - [Bubble Pop by DRAGON-STUDIO](https://pixabay.com/sound-effects/film-special-effects-bubble-pop-406640/)
 - [Computer Mouse Click by Universfield](https://pixabay.com/sound-effects/film-special-effects-computer-mouse-click-352734/)
 - [Game Over Orchestral Stinger - Cartoon Defeat by TommasoMotteran](https://pixabay.com/sound-effects/musical-game-over-orchestral-stinger-cartoon-defeat-546515/)
-- [Monday Marimba by faespencer](https://pixabay.com/music/solo-instruments-monday-marimba-194523/)
 - [Mouse click by MatthewVakaliuk73627](https://pixabay.com/sound-effects/film-special-effects-mouse-click-290204/)
 - [Pop by DRAGON-STUDIO](https://pixabay.com/sound-effects/film-special-effects-pop-402324/)
 - [Pop by SoundReality](https://pixabay.com/sound-effects/film-special-effects-pop-423717/)
