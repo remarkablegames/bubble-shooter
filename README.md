@@ -11,6 +11,8 @@
 
 Play in your browser:
 
+- [Wavedash](https://wavedash.com/games/bubble-shooter-pop)
+- [itch.io](https://remarkablegames.itch.io/bubble-shooter)
 - [remarkablegames](https://remarkablegames.org/bubble-shooter/)
 
 Or download for desktop:
