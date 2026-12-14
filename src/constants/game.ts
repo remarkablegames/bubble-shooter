@@ -1,16 +1,8 @@
 import type { BubbleColor } from '../types';
+import { BUBBLE_RADIUS, HEIGHT, RENDER_SCALE, WIDTH } from './config';
 import * as THEME from './theme';
 
-const BUBBLE_RADIUS = 20;
-
-const WIDTH = 800;
-const HEIGHT = 600;
-
-/**
- * Internal render scale. The game world stays 800x600, but the canvas is
- * rendered at this multiple so it stays sharp when scaled up by the browser.
- */
-export const RENDER_SCALE = 2;
+export { RENDER_SCALE };
 
 export const VIEWPORT = {
   WIDTH,
@@ -91,5 +83,3 @@ export const DEPTH = {
   OVERLAY_TEXT: 21,
   HUD: 30,
 } as const;
-
-export const FONT_FAMILY = '"Lucida Grande", Helvetica, Arial, sans-serif';

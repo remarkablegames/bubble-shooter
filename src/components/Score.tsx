@@ -29,10 +29,9 @@ export function Score({
         depth={GAME.DEPTH.HUD}
         text={`Score: ${String(score)}`}
         style={{
-          fontFamily: GAME.FONT_FAMILY,
+          ...THEME.TEXT_STYLE,
           fontSize: 24,
           color: THEME.TEXT.PRIMARY,
-          resolution: GAME.RENDER_SCALE,
           shadow: {
             offsetX: 0,
             offsetY: 2,
@@ -48,10 +47,9 @@ export function Score({
         depth={GAME.DEPTH.HUD}
         text={`Best: ${String(best)}`}
         style={{
-          fontFamily: GAME.FONT_FAMILY,
+          ...THEME.TEXT_STYLE,
           fontSize: 16,
           color: THEME.TEXT.SECONDARY,
-          resolution: GAME.RENDER_SCALE,
         }}
       />
 
@@ -62,10 +60,9 @@ export function Score({
         depth={GAME.DEPTH.HUD}
         text={DIFFICULTY.PRESETS[difficulty].label.toUpperCase()}
         style={{
-          fontFamily: GAME.FONT_FAMILY,
+          ...THEME.TEXT_STYLE,
           fontSize: 14,
           color: THEME.TEXT.MUTED,
-          resolution: GAME.RENDER_SCALE,
         }}
       />
     </Container>

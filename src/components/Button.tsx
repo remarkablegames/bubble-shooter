@@ -1,6 +1,6 @@
 import { Fragment, Rectangle, Text, useRef } from 'phaser-jsx';
 
-import { GAME, THEME } from '../constants';
+import { THEME } from '../constants';
 
 type ButtonVariant = 'primary' | 'secondary';
 
@@ -23,13 +23,11 @@ const VARIANTS: Record<
 };
 
 const TEXT_STYLE = {
-  fontFamily: GAME.FONT_FAMILY,
+  ...THEME.TEXT_STYLE,
   fontSize: 24,
   fontStyle: 'bold',
   color: THEME.TEXT.ON_ACCENT,
-  resolution: GAME.RENDER_SCALE,
-  padding: { bottom: 4 },
-};
+} as const;
 
 interface ButtonProps {
   x: number;

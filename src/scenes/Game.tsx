@@ -228,10 +228,9 @@ export class Game extends Phaser.Scene {
   private createBubblePreview() {
     this.add
       .text(GAME.PREVIEW.X, GAME.PREVIEW.Y - 34, 'Next bubble', {
-        fontFamily: GAME.FONT_FAMILY,
+        ...THEME.TEXT_STYLE,
         fontSize: 14,
         color: THEME.TEXT.SECONDARY,
-        resolution: GAME.RENDER_SCALE,
       })
       .setOrigin(0.5)
       .setDepth(GAME.DEPTH.LABEL);
@@ -251,10 +250,9 @@ export class Game extends Phaser.Scene {
 
     this.add
       .text(20, GAME.VIEWPORT.HEIGHT - 16, 'Aim and release to shoot', {
-        fontFamily: GAME.FONT_FAMILY,
+        ...THEME.TEXT_STYLE,
         fontSize: 14,
         color: THEME.TEXT.DIM,
-        resolution: GAME.RENDER_SCALE,
       })
       .setOrigin(0, 0.5)
       .setDepth(GAME.DEPTH.LABEL);
@@ -263,10 +261,9 @@ export class Game extends Phaser.Scene {
   private createDropLabel() {
     this.dropLabel = this.add
       .text(GAME.VIEWPORT.WIDTH - 20, GAME.VIEWPORT.HEIGHT - 16, '', {
-        fontFamily: GAME.FONT_FAMILY,
+        ...THEME.TEXT_STYLE,
         fontSize: 14,
         color: THEME.TEXT.DIM,
-        resolution: GAME.RENDER_SCALE,
       })
       .setOrigin(1, 0.5)
       .setDepth(GAME.DEPTH.LABEL);
@@ -678,11 +675,10 @@ export class Game extends Phaser.Scene {
         centerY - 90,
         result === 'win' ? 'You Win!' : 'Game Over',
         {
-          fontFamily: GAME.FONT_FAMILY,
+          ...THEME.TEXT_STYLE,
           fontSize: 56,
           fontStyle: 'bold',
           color: THEME.TEXT.PRIMARY,
-          resolution: GAME.RENDER_SCALE,
         },
       )
       .setOrigin(0.5)
@@ -694,10 +690,9 @@ export class Game extends Phaser.Scene {
         centerY - 24,
         result === 'win' ? 'Board cleared!' : 'The bubbles crossed the line.',
         {
-          fontFamily: GAME.FONT_FAMILY,
+          ...THEME.TEXT_STYLE,
           fontSize: 20,
           color: THEME.TEXT.SECONDARY,
-          resolution: GAME.RENDER_SCALE,
         },
       )
       .setOrigin(0.5)

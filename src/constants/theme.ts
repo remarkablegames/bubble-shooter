@@ -1,3 +1,5 @@
+import { RENDER_SCALE } from './config';
+
 export const OCEAN = {
   SURFACE: 0x0e7490,
   DEEP: 0x082f49,
@@ -50,6 +52,14 @@ export const TEXT = {
   DIM: '#5eead4',
   ON_ACCENT: '#ffffff',
   SHADOW: '#001a24',
+} as const;
+
+export const FONT_FAMILY = '"Lucida Grande", Helvetica, Arial, sans-serif';
+
+export const TEXT_STYLE = {
+  fontFamily: FONT_FAMILY,
+  padding: { bottom: 4 },
+  resolution: RENDER_SCALE,
 } as const;
 
 export const CSS = {

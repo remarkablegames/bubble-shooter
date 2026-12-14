@@ -57,11 +57,10 @@ export class Menu extends Phaser.Scene {
           y={108}
           text="Bubble Shooter"
           style={{
-            fontFamily: GAME.FONT_FAMILY,
+            ...THEME.TEXT_STYLE,
             fontSize: 64,
             fontStyle: 'bold',
             color: THEME.TEXT.PRIMARY,
-            resolution: GAME.RENDER_SCALE,
             shadow: {
               offsetX: 0,
               offsetY: 4,
@@ -80,11 +79,9 @@ export class Menu extends Phaser.Scene {
           y={164}
           text="Aim, match, and clear the screen!"
           style={{
-            fontFamily: GAME.FONT_FAMILY,
+            ...THEME.TEXT_STYLE,
             fontSize: 18,
             color: THEME.TEXT.SECONDARY,
-            resolution: GAME.RENDER_SCALE,
-            padding: { bottom: 4 },
           }}
           originX={0.5}
           originY={0.5}
@@ -94,12 +91,11 @@ export class Menu extends Phaser.Scene {
         <Text
           x={WIDTH / 2}
           y={228}
-          text="Choose difficulty:"
+          text="Select a difficulty:"
           style={{
-            fontFamily: GAME.FONT_FAMILY,
-            fontSize: 14,
+            ...THEME.TEXT_STYLE,
+            fontSize: 16,
             color: THEME.TEXT.MUTED,
-            resolution: GAME.RENDER_SCALE,
           }}
           originX={0.5}
           originY={0.5}
@@ -235,11 +231,10 @@ export class Menu extends Phaser.Scene {
             y={cardY - 18}
             text={preset.label}
             style={{
-              fontFamily: GAME.FONT_FAMILY,
+              ...THEME.TEXT_STYLE,
               fontSize: 24,
               fontStyle: 'bold',
               color: THEME.TEXT.SECONDARY,
-              resolution: GAME.RENDER_SCALE,
             }}
             originX={0.5}
             originY={0.5}
@@ -257,11 +252,10 @@ export class Menu extends Phaser.Scene {
             y={cardY + 20}
             text={preset.description}
             style={{
-              fontFamily: GAME.FONT_FAMILY,
-              fontSize: 13,
+              ...THEME.TEXT_STYLE,
+              fontSize: 14,
               color: THEME.TEXT.MUTED,
               align: 'center',
-              resolution: GAME.RENDER_SCALE,
             }}
             originX={0.5}
             originY={0.5}
@@ -286,11 +280,9 @@ export class Menu extends Phaser.Scene {
           y={374}
           text=""
           style={{
-            fontFamily: GAME.FONT_FAMILY,
+            ...THEME.TEXT_STYLE,
             fontSize: 14,
             color: THEME.TEXT.SECONDARY,
-            resolution: GAME.RENDER_SCALE,
-            padding: { bottom: 4 },
           }}
           originX={0.5}
           originY={0.5}
@@ -305,11 +297,9 @@ export class Menu extends Phaser.Scene {
           y={400}
           text=""
           style={{
-            fontFamily: GAME.FONT_FAMILY,
+            ...THEME.TEXT_STYLE,
             fontSize: 14,
             color: THEME.TEXT.MUTED,
-            resolution: GAME.RENDER_SCALE,
-            padding: { bottom: 4 },
           }}
           originX={0.5}
           originY={0.5}
