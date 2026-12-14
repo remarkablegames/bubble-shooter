@@ -2,7 +2,7 @@ import { Container, Text, useEffect, useState } from 'phaser-jsx';
 
 import { DIFFICULTY, GAME, THEME } from '../constants';
 import type { Difficulty, SetScore } from '../types';
-import { readHighScore, saveHighScore } from '../utils';
+import { formatScore, readHighScore, saveHighScore } from '../utils';
 
 export function Score({
   difficulty,
@@ -27,7 +27,7 @@ export function Score({
     <Container x={16} y={10}>
       <Text
         depth={GAME.DEPTH.HUD}
-        text={`Score: ${String(score)}`}
+        text={`Score: ${formatScore(score)}`}
         style={{
           ...THEME.TEXT_STYLE,
           fontSize: 24,
@@ -45,7 +45,7 @@ export function Score({
       <Text
         y={30}
         depth={GAME.DEPTH.HUD}
-        text={`Best: ${String(best)}`}
+        text={`Best: ${formatScore(best)}`}
         style={{
           ...THEME.TEXT_STYLE,
           fontSize: 16,

@@ -4,7 +4,7 @@ import { Fragment, Graphics, Rectangle, render, Text } from 'phaser-jsx';
 import { Button } from '../components';
 import { DIFFICULTY, GAME, KEY, THEME } from '../constants';
 import type { Difficulty } from '../types';
-import { isDifficulty, readHighScore } from '../utils';
+import { formatScore, isDifficulty, readHighScore } from '../utils';
 
 interface DifficultyCard {
   background?: Phaser.GameObjects.Rectangle;
@@ -334,7 +334,7 @@ export class Menu extends Phaser.Scene {
     );
 
     this.highScoreText.setText(
-      `High Score: ${String(readHighScore(difficulty))}`,
+      `High Score: ${formatScore(readHighScore(difficulty))}`,
     );
   }
 
